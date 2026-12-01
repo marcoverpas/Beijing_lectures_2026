@@ -127,7 +127,7 @@ FB    <- matrix(0, nScenarios, nPeriods)  # Bank profits (distributed to househo
 
 # D) Government and central bank
 TAX   <- matrix(0, nScenarios, nPeriods)  # Taxes
-D_g   <- matrix(0, nScenarios, nPeriods)  # Government deficit
+DEF   <- matrix(0, nScenarios, nPeriods)  # Government deficit
 B_s   <- matrix(0, nScenarios, nPeriods)  # Domestic bills supplied by government
 B_cb  <- matrix(0, nScenarios, nPeriods)  # Domestic bills held by central bank
 F_cb  <- matrix(0, nScenarios, nPeriods)  # Central bank profits
@@ -232,8 +232,8 @@ for (j in 1:nScenarios) {
       # D) GOVERNMENT AND CENTRAL BANK ####
       F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (46)
       Gr[j, i]   = Gr0[j, i] - q * (rb[j, i - 1] - rbar) * B_s[j, i - 1] / p_g[j, i]    # Fiscal rule (real spending) (47)
-      D_g[j, i]  = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Government deficit (48)
-      B_s[j, i]  = B_s[j, i - 1] + D_g[j, i]                                # Supply of domestic bills (49)
+      DEF[j, i]  = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Government deficit (48)
+      B_s[j, i]  = B_s[j, i - 1] + DEF[j, i]                                # Supply of domestic bills (49)
       B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i] - B_w[j, i]            # Central bank residual (50)
       H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (51)
 

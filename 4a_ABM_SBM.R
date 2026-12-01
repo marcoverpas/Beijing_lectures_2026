@@ -65,7 +65,7 @@ store = list(Y    = matrix(0, nPeriods, MC),   # Output / income (GDP)
              H_h  = matrix(0, nPeriods, MC),   # Cash held by households
              B_h  = matrix(0, nPeriods, MC),   # Bills held by households
              M_h  = matrix(0, nPeriods, MC),   # Deposits held by households
-             D_g = matrix(0, nPeriods, MC),    # Government deficit
+             DEF = matrix(0, nPeriods, MC),    # Government deficit
              UR   = matrix(0, nPeriods, MC),   # Unemployment rate
              GINI = matrix(0, nPeriods, MC))   # Gini index of household wealth
 
@@ -153,8 +153,8 @@ for (mc in 1:MC) {
     M_s  = sum(m)                                       # Macro: deposits supplied on demand
     B_b  = M_s - L                                      # Macro: bills held by banks
     F_cb = rb * B_cb                                    # Macro: central bank profits (on last period's bills)
-    D_g = Gs + rb * B_s - sum(tax) - F_cb               # Macro: government deficit
-    B_s  = B_s + D_g                                    # Macro: supply of bills
+    DEF = Gs + rb * B_s - sum(tax) - F_cb               # Macro: government deficit
+    B_s  = B_s + DEF                                    # Macro: supply of bills
     B_cb = B_s - sum(b) - B_b                           # Macro: central bank residual
     H_s  = H_s + (B_cb - B_cblag)                       # Macro: supply of cash
     sfcGap = max(sfcGap, abs(sum(h) - H_s))             # Hidden equation: H_h = H_s
@@ -166,7 +166,7 @@ for (mc in 1:MC) {
     # Store macro values
     store$Y[i, mc] = Y;          store$C[i, mc] = sum(c);   store$I[i, mc] = Is
     store$V_h[i, mc] = sum(v);     store$H_h[i, mc] = sum(h); store$B_h[i, mc] = sum(b)
-    store$M_h[i, mc] = sum(m);   store$D_g[i, mc] = D_g
+    store$M_h[i, mc] = sum(m);   store$DEF[i, mc] = DEF
     store$UR[i, mc] = (nHouseholds - N) / nHouseholds
     store$GINI[i, mc] = gini(v)
   }

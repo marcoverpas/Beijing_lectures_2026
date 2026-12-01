@@ -314,7 +314,7 @@ function simulate(p) {
   const YD = fill(0), CG = fill(0), TAX = fill(0), V_h = fill(0), alpha1 = fill(0), C = fill(0), H_h = fill(0), B_h = fill(0), BF_h = fill(0), M_h = fill(0);
   const Y = fill(0), WB = fill(0), N = fill(0), w = fill(0), KT = fill(0), DA = fill(0), AF = fill(0), I = fill(0), K = fill(0), L_d = fill(0);
   const L_s = fill(0), M_s = fill(0), B_b = fill(0), FB = fill(0);
-  const F_cb = fill(0), D_g = fill(0), B_s = fill(0), B_cb = fill(0), H_s = fill(0), G = fill(0);
+  const F_cb = fill(0), DEF = fill(0), B_s = fill(0), B_cb = fill(0), H_s = fill(0), G = fill(0);
   const X = fill(0), IM = fill(0), TB = fill(0), CA = fill(0), NETFA = fill(0), B_w = fill(0), xr = fill(1);
   const r = fill(init.r), rw = fill(init.rw), yw = fill(init.yw);
 
@@ -354,8 +354,8 @@ function simulate(p) {
       // D) GOVERNMENT AND CENTRAL BANK
       F_cb[i] = rb[i - 1] * B_cb[i - 1];                                                                  // (25)
       G[i] = par.G - q * (rb[i - 1] - rbar) * B_s[i - 1];                                                 // (26)
-      D_g[i] = G[i] + rb[i - 1] * B_s[i - 1] - TAX[i] - F_cb[i];                                         // (27)
-      B_s[i] = B_s[i - 1] + D_g[i];                                                                      // (28)
+      DEF[i] = G[i] + rb[i - 1] * B_s[i - 1] - TAX[i] - F_cb[i];                                         // (27)
+      B_s[i] = B_s[i - 1] + DEF[i];                                                                      // (28)
       B_cb[i] = B_s[i] - B_h[i] - B_b[i] - B_w[i];                                                        // (29)
       H_s[i] = H_s[i - 1] + (B_cb[i] - B_cb[i - 1]);                                                      // (30)
       // E) REST OF THE WORLD
@@ -368,7 +368,7 @@ function simulate(p) {
       xr[i] = xr[i - 1] * Math.exp(-phixr * CA[i] / Math.max(Y[i], 1));                                   // (37)
     }
   }
-  return { Y, C, I, X, IM, TB, CA, NETFA, B_w, xr, D_g, B_s, H_h, H_s, V_h };
+  return { Y, C, I, X, IM, TB, CA, NETFA, B_w, xr, DEF, B_s, H_h, H_s, V_h };
 }
 // MODEL-END ======================================================================
 

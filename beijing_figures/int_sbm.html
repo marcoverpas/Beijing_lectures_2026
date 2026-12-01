@@ -314,7 +314,7 @@ function simulate(p) {
   const YD = fill(0), TAX = fill(0), V_h = fill(0), alpha1 = fill(0), C = fill(0), H_h = fill(0), B_h = fill(0), M_h = fill(0);
   const Y = fill(0), WB = fill(0), N = fill(0), w = fill(0), KT = fill(0), DA = fill(0), AF = fill(0), I = fill(0), K = fill(0), L_d = fill(0);
   const L_s = fill(0), M_s = fill(0), B_b = fill(0), FB = fill(0);
-  const F_cb = fill(0), D_g = fill(0), B_s = fill(0), B_cb = fill(0), H_s = fill(0);
+  const F_cb = fill(0), DEF = fill(0), B_s = fill(0), B_cb = fill(0), H_s = fill(0);
   const G0 = fill(init.G), G = fill(init.G), r = fill(init.r);
 
   for (let i = 2; i <= nPeriods; i++) {
@@ -351,13 +351,13 @@ function simulate(p) {
       // D) GOVERNMENT AND CENTRAL BANK
       F_cb[i] = rb[i - 1] * B_cb[i - 1];                                                   // (23)
       G[i] = G0[i] - q * (rb[i - 1] - rbar) * B_s[i - 1];                               // (24)
-      D_g[i] = G[i] + rb[i - 1] * B_s[i - 1] - TAX[i] - F_cb[i];                          // (25)
-      B_s[i] = B_s[i - 1] + D_g[i];                                                       // (26)
+      DEF[i] = G[i] + rb[i - 1] * B_s[i - 1] - TAX[i] - F_cb[i];                          // (25)
+      B_s[i] = B_s[i - 1] + DEF[i];                                                       // (26)
       B_cb[i] = B_s[i] - B_h[i] - B_b[i];                                                  // (27)
       H_s[i] = H_s[i - 1] + (B_cb[i] - B_cb[i - 1]);                                       // (28)
     }
   }
-  return { YD, C, V_h, H_h, B_h, M_h, Y, I, K, KT, DA, L_d, B_b, D_g, B_s, H_s };
+  return { YD, C, V_h, H_h, B_h, M_h, Y, I, K, KT, DA, L_d, B_b, DEF, B_s, H_s };
 }
 // MODEL-END ======================================================================
 
@@ -391,7 +391,7 @@ function draw() {
   box.innerHTML = "";
   const P = (title, ylim) => Panel(box, { title, xlim, ylim });
   const [Y, YD, C, I, DA, K, B_s, H_h, B_h, M_h, V_h] = ["Y", "YD", "C", "I", "DA", "K", "B_s", "H_h", "B_h", "M_h", "V_h"].map(k => sel(m[k]));
-  const GB = idx.map(i => -m.D_g[i]);
+  const GB = idx.map(i => -m.DEF[i]);
   const chk = idx.map(i => m.H_h[i] - m.H_s[i]);
 
   // a) Consistency check: H_h - H_s should hug zero
@@ -406,7 +406,7 @@ function draw() {
     .legend([{ text: "Disposable income", col: "#DF536B", lwd: 2 }, { text: "Consumption", col: "#9B30FF", lwd: 2 }], "bottomright");
 
   // d) Government balance
-  P("Government balance (-D_g, ¥)", pad_ylim([GB], 1)).line(idx, GB, { col: "#B22222", lwd: 2 }).hline(0, { col: "#000000", lty: 3 });
+  P("Government balance (-DEF, ¥)", pad_ylim([GB], 1)).line(idx, GB, { col: "#B22222", lwd: 2 }).hline(0, { col: "#000000", lty: 3 });
 
   // e) Public debt and capital stock
   P("Public debt and capital stock (¥)", pad_ylim([B_s, K], 5))

@@ -60,7 +60,7 @@ FB    <- matrix(0, nScenarios, nPeriods)  # Bank profits (distributed to househo
 
 # D) Government and central bank
 TAX   <- matrix(0, nScenarios, nPeriods)  # Taxes
-D_g   <- matrix(0, nScenarios, nPeriods)  # Government deficit
+DEF   <- matrix(0, nScenarios, nPeriods)  # Government deficit
 B_s   <- matrix(0, nScenarios, nPeriods)  # Bills supplied by government
 B_cb  <- matrix(0, nScenarios, nPeriods)  # Bills held by central bank
 F_cb  <- matrix(0, nScenarios, nPeriods)  # Central bank profits
@@ -119,8 +119,8 @@ for (j in 1:nScenarios) {
       # D) GOVERNMENT AND CENTRAL BANK ####
       F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (23)
       G[j, i]    = G0[j, i] - q * (rb[j, i - 1] - rbar) * B_s[j, i - 1]     # Fiscal rule (24)
-      D_g[j, i]  = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Government deficit (25)
-      B_s[j, i]  = B_s[j, i - 1] + D_g[j, i]                                # Supply of bills (26)
+      DEF[j, i]  = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Government deficit (25)
+      B_s[j, i]  = B_s[j, i - 1] + DEF[j, i]                                # Supply of bills (26)
       B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i]                        # Central bank residual (27)
       H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (28)
     }
@@ -134,7 +134,7 @@ cat("\n Max |H_h - H_s| =", sfcGap)
 cat("\n ******************************")
 cat("\n Baseline values at period", shockStart - 1, ": \n Y =", round(Y[1, shockStart - 1], 2),
     "\n V_h =", round(V_h[1, shockStart - 1], 2),
-    "\n D_g =", round(D_g[1, shockStart - 1], 2),
+    "\n DEF =", round(DEF[1, shockStart - 1], 2),
     "\n B_s =", round(B_s[1, shockStart - 1], 2))
 cat("\n ******************************")
 
@@ -173,8 +173,8 @@ legend("right", c("Higher G", "Baseline"), col = c("coral3", "black"),
 # d) Sectoral balances after the fiscal expansion
 NLh <- YD - C                                       # Household net lending (= saving)
 NLf <- -(I - DA)                                    # Firm net lending (= - net investment)
-yr = range(-D_g[2, 90:nPeriods], NLh[2, 90:nPeriods], NLf[2, 90:nPeriods], 0)
-plot(-D_g[2, 90:nPeriods], type = "l", col = "purple", lwd = 2, font.main = 1,
+yr = range(-DEF[2, 90:nPeriods], NLh[2, 90:nPeriods], NLf[2, 90:nPeriods], 0)
+plot(-DEF[2, 90:nPeriods], type = "l", col = "purple", lwd = 2, font.main = 1,
      main = "d) Sectoral balances (higher G)", xlab = "period (from 90)", ylab = "",
      ylim = yr)
 lines(NLh[2, 90:nPeriods], col = "aquamarine4", lwd = 2, lty = 2)

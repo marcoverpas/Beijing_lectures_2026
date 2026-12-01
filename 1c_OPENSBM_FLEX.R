@@ -74,7 +74,7 @@ FB    <- matrix(0, nScenarios, nPeriods)  # Bank profits (distributed to househo
 
 # D) Government and central bank
 TAX   <- matrix(0, nScenarios, nPeriods)  # Taxes
-D_g   <- matrix(0, nScenarios, nPeriods)  # Government deficit
+DEF   <- matrix(0, nScenarios, nPeriods)  # Government deficit
 B_s   <- matrix(0, nScenarios, nPeriods)  # Domestic bills supplied by government
 B_cb  <- matrix(0, nScenarios, nPeriods)  # Domestic bills held by central bank
 F_cb  <- matrix(0, nScenarios, nPeriods)  # Central bank profits
@@ -147,8 +147,8 @@ for (j in 1:nScenarios) {
       # D) GOVERNMENT AND CENTRAL BANK ####
       F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (25)
       G[j, i]    = G0[j, i] - q * (rb[j, i - 1] - rbar) * B_s[j, i - 1]     # Fiscal rule (26)
-      D_g[j, i]  = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Government deficit (27)
-      B_s[j, i]  = B_s[j, i - 1] + D_g[j, i]                                # Supply of domestic bills (28)
+      DEF[j, i]  = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Government deficit (27)
+      B_s[j, i]  = B_s[j, i - 1] + DEF[j, i]                                # Supply of domestic bills (28)
       B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i] - B_w[j, i]            # Central bank residual (29)
       H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (30)
 
@@ -173,7 +173,7 @@ cat("\n ******************************")
 cat("\n Baseline values at period", shockStart - 1, ": \n Y =", round(Y[1, shockStart - 1], 2),
     "\n V_h =", round(V_h[1, shockStart - 1], 2),
     "\n CA =", round(CA[1, shockStart - 1], 2),
-    "\n D_g =", round(D_g[1, shockStart - 1], 2),
+    "\n DEF =", round(DEF[1, shockStart - 1], 2),
     "\n NETFA =", round(NETFA[1, shockStart - 1], 2))
 cat("\n ******************************")
 
@@ -211,8 +211,8 @@ legend("right", c("Higher G", "Baseline"), col = c("coral3", "black"),
        lwd = c(2, 1), lty = c(1, 2), bty = "n")
 
 # d) Twin deficits after the fiscal expansion
-yr = range(-D_g[2, 90:nPeriods], CA[2, 90:nPeriods], 0)
-plot(-D_g[2, 90:nPeriods], type = "l", col = "purple", lwd = 2, font.main = 1,
+yr = range(-DEF[2, 90:nPeriods], CA[2, 90:nPeriods], 0)
+plot(-DEF[2, 90:nPeriods], type = "l", col = "purple", lwd = 2, font.main = 1,
      main = "d) Government balance and current account", xlab = "period (from 90)", ylab = "",
      ylim = yr)
 lines(CA[2, 90:nPeriods], col = "dodgerblue", lwd = 2, lty = 2)
