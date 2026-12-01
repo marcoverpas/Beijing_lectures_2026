@@ -892,7 +892,7 @@ $$WB = w \cdot N \quad \text{(15) [I]}$$
 
 $$FD = Y - WB - AF - r_{l,-1} \cdot L_{d,-1} \quad \text{(16) [I]}$$
 
-Third, amortisation funds are set aside at the replacement cost of capital, $AF = p_i \cdot DA$ (19), and the fiscal rule is expressed in real terms (38). The other equations are unchanged: in particular, wealth, income and the portfolio choices of households are still expressed in nominal terms. In the transactions-flow matrix, the only change is a new row recording the distributed profits of firms ($+FD$ for households, $-FD$ for the current account of firms).
+Third, amortisation funds are set aside at the replacement cost of capital, $AF = p_i \cdot DA$ (19), and the fiscal rule is expressed in real terms (38). The other equations are unchanged: in particular, wealth, income and the portfolio choices of households are still expressed in nominal terms. In the transactions-flow matrix, the only change is a new row recording the distributed profits of firms ($+FD$ for households, $-FD$ for the current account of firms). In the balance-sheet matrix, fixed capital is recorded at its book value, the cumulated nominal net investment $K_n = K_{n,-1} + I - AF$, which is always equal to the stock of loans $L_d$. Firms' net worth is therefore still zero, and Table 5 holds with $K_n$ in place of $K$.
 
 **An experiment: higher government spending.** Real government spending rises from ¥20 to ¥25 at period 101. Figure 11 shows the results. Real GDP follows a path similar to that of the fixed-price closure, rising from about ¥130 to about ¥163 (at constant prices). As output exceeds its normal level, mark-ups rise, and so do prices: the GDP deflator rises by about 2.5% within four periods. Since the nominal wage rate is fixed, the real wage falls by about 2.4%. The rise in prices is temporary: as normal output catches up with actual output, mark-ups return to their normal levels, and prices and the real wage go back to their baseline levels after about 70 periods.
 
@@ -904,7 +904,7 @@ src="beijing_figures/IO_SRAFFA_experiment.gif" alt="Effects of higher government
 </figure>
 <br>
 
-Figure 12 looks more closely at relative prices and distribution. Panel a) shows the gap between current and reproduction prices in the scenario with higher government spending, measured as a difference from the baseline, so that it is zero before the shock. Current prices rise above reproduction prices in all three industries, but not by the same amount: by up to 2.9% in manufacturing, 2.5% in agriculture and 2.0% in services. Since mark-ups apply to intermediate costs, the increase is largest where intermediate inputs weigh most on total costs, and where the normal mark-up is highest. Relative prices therefore change during the adjustment. The fiscal expansion also redistributes income (panel b): the profit share of GDP rises from about 21% to 24% within four periods, and then gradually returns to its normal level.
+Figure 12 looks more closely at relative prices and distribution. Panel a) shows the gap between current and reproduction prices in the scenario with higher government spending, measured as a difference from the baseline, so that it is zero before the shock. Current prices rise above reproduction prices in all three industries, but not by the same amount: by up to 3.0% in manufacturing, 2.7% in agriculture and 2.1% in services. Since mark-ups apply to intermediate costs, the increase is largest where intermediate inputs weigh most on total costs, and where the normal mark-up is highest. Relative prices therefore change during the adjustment. The fiscal expansion also redistributes income (panel b): the profit share of GDP rises from about 21% to 24% within four periods, and then gradually returns to its normal level.
 
 #### Figure 12. Model IO-SBM with Sraffa-like prices: relative prices and the profit share
 
@@ -1118,9 +1118,9 @@ The climate block only considers energy and emissions. The full ecological block
 
 **Equations.** The material content of output is the sum of the material intensities $\nu_j$ times gross outputs (31). Part of it is covered by recycled matter (33), which is a share $\rho$ of the discarded socio-economic stock (34), while the rest must be extracted (32):
 
-$$MC = \sum_j \nu_j \cdot x_j \quad \text{(31)}$$
+$$XMAT = \sum_j \nu_j \cdot x_j \quad \text{(31)}$$
 
-$$MAT = MC - REC \quad \text{(32)}$$
+$$MAT = XMAT - REC \quad \text{(32)}$$
 
 $$REC = \rho \cdot DIS \quad \text{(33)}$$
 
@@ -1130,15 +1130,15 @@ A share $\xi_j$ of the consumption goods of each industry is durable, and the st
 
 $$DC_j = DC_{j,-1} + \xi_j \cdot \beta_{C,j} \cdot C - \zeta_j \cdot DC_{j,-1} \quad \text{(35)}$$
 
-$$MC_{dur} = \sum_j \nu_j \cdot \xi_j \cdot \beta_{C,j} \cdot C \quad \text{(36)}$$
+$$XDUR = \sum_j \nu_j \cdot \xi_j \cdot \beta_{C,j} \cdot C \quad \text{(36)}$$
 
-$$SES = SES_{-1} + MC_{dur} - DIS \quad \text{(37)}$$
+$$KH = KH_{-1} + XDUR - DIS \quad \text{(37)}$$
 
-$$WA = MAT - \Delta SES \quad \text{(38)}$$
+$$WA = MAT - \Delta KH \quad \text{(38)}$$
 
 Finally, resources are converted into reserves at the rates $\sigma_m$ and $\sigma_e$, and reserves are depleted by the extraction of matter and the use of non-renewable energy (39)-(44). The carbon mass of non-renewable energy and the mass of oxygen used in combustion close the material balance (45)-(46):
 
-$$RSV_m = RSV_{m,-1} + \sigma_m \cdot RES_{m,-1} - MAT, \qquad RSV_e = RSV_{e,-1} + \sigma_e \cdot RES_{e,-1} - NEN$$
+$$K_m = K_{m,-1} + \sigma_m \cdot RES_{m,-1} - MAT, \qquad K_e = K_{e,-1} + \sigma_e \cdot RES_{e,-1} - NEN$$
 
 $$CEN = \frac{EMIS}{car}, \qquad O2 = EMIS - CEN$$
 
@@ -1157,24 +1157,24 @@ $$CEN = \frac{EMIS}{car}, \qquad O2 = EMIS - CEN$$
 | **Outputs**                                  |                               |           |
 | Industrial CO<sub>2</sub> emissions          | $-EMIS$                       |           |
 | Discarded socio-economic stock               | $-DIS$                        |           |
-| Non-durable goods and intermediate inputs    | $-(MC - MC_{dur})$        |           |
+| Non-durable goods and intermediate inputs    | $-(XMAT - XDUR)$        |           |
 | Dissipated energy                            |                               | $-EN$     |
-| Change in socio-economic stock               | $-\Delta SES$                 |           |
+| Change in socio-economic stock               | $-\Delta KH$                 |           |
 | **Total**                                    | 0                             | 0         |
 
-The **physical stock-flow matrix** (Table 12) shows how the flows change the stocks of matter and energy reserves, atmospheric CO<sub>2</sub> and the socio-economic stock (SES).
+The **physical stock-flow matrix** (Table 12) shows how the flows change the stocks of matter and energy reserves, atmospheric CO<sub>2</sub> and the socio-economic stock ($KH$).
 
 #### Table 12. Physical stock-flow matrix of Model ECO-IO-SBM-FULL
 
-|                                          | Matter reserves   | Energy reserves   | Atmospheric CO<sub>2</sub> | SES           |
+|                                          | Matter reserves   | Energy reserves   | Atmospheric CO<sub>2</sub> | Socio-economic stock |
 |:-----------------------------------------|:-----------------:|:-----------------:|:--------------------------:|:-------------:|
-| **Initial stock**                        | $RSV_{m,-1}$        | $RSV_{e,-1}$        | $CO2_{cum,-1}$             | $SES_{-1}$    |
+| **Initial stock**                        | $K_{m,-1}$        | $K_{e,-1}$        | $CO2_{cum,-1}$             | $KH_{-1}$    |
 | Resources converted into reserves        | $+CONV_m$         | $+CONV_e$         |                            |               |
 | CO<sub>2</sub> emissions                 |                   |                   | $+EMIS$                    |               |
-| Production of durable consumption goods  |                   |                   |                            | $+MC_{dur}$    |
+| Production of durable consumption goods  |                   |                   |                            | $+XDUR$    |
 | Extraction of matter / use of energy     | $-MAT$            | $-NEN$            |                            |               |
 | Discarded socio-economic stock           |                   |                   |                            | $-DIS$        |
-| **Final stock**                          | $RSV_m$             | $RSV_e$             | $CO2_{cum}$                | $SES$         |
+| **Final stock**                          | $K_m$             | $K_e$             | $CO2_{cum}$                | $KH$         |
 
 **Results.** Since the matter block has no feedback on the economy, the monetary side and the climate block behave exactly as in Section 4.2. Figure 15 shows the new information. Panel a) displays CO<sub>2</sub> emissions by industry in the baseline. Panel b) shows that, after the fiscal expansion, extraction and waste rise by about a quarter (extraction from about 43 to 54 Gt at period 200), while recycling covers only about 11% of the material content of output. Panel c) shows that higher output accelerates the depletion of reserves: at period 200, energy reserves are about 68% of their initial level with higher government spending, against 98% in the baseline, and matter reserves about 76% against 92%.
 
@@ -1441,7 +1441,7 @@ Cobs <- C[1, t] * exp(rnorm(length(t), 0, 0.005))             # "observed" consu
 summary(lm(Cobs ~ 0 + YD[1, t] + V[1, t - 1]))
 ```
 
-The estimated coefficients are about 0.58 for $\alpha_1$ (standard error 0.02) and 0.104 for $\alpha_2$ (standard error 0.005), close to the true values of 0.6 and 0.1. Without the random fiscal shocks, the economy would sit in its steady state, and there would be no variation to exploit: a coefficient can only be estimated if the data contain enough variation to reveal it.
+The estimated coefficients are about 0.61 for $\alpha_1$ (standard error 0.02) and 0.097 for $\alpha_2$ (standard error 0.005), close to the true values of 0.6 and 0.1. Without the random fiscal shocks, the economy would sit in its steady state, and there would be no variation to exploit: a coefficient can only be estimated if the data contain enough variation to reveal it.
 
 ### 6.2 - The IO block
 
