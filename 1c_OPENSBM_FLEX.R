@@ -4,7 +4,7 @@
 #  Sources: Godley & Lavoie, Monetary Economics, chapters 4, 7 and 12;
 #           foreign-sector set-up as in the OPENSIMPLEST model
 #  Author: Marco Veronese Passarella
-#  Last change: 20/11/2026
+#  Last change: 01/12/2026
 # *************************************************************************
 
 # Clear environment
@@ -68,7 +68,6 @@ L_d   <- matrix(0, nScenarios, nPeriods)  # Demand for bank loans
 
 # C) Banks
 L_s   <- matrix(0, nScenarios, nPeriods)  # Supply of bank loans
-M_s   <- matrix(0, nScenarios, nPeriods)  # Supply of bank deposits
 B_b   <- matrix(0, nScenarios, nPeriods)  # Bills held by banks (if < 0, CB advances)
 FB    <- matrix(0, nScenarios, nPeriods)  # Bank profits (distributed to households)
 
@@ -139,28 +138,27 @@ for (j in 1:nScenarios) {
 
       # C) BANKS ####
       L_s[j, i]  = L_s[j, i - 1] + (L_d[j, i] - L_d[j, i - 1])              # Loans supplied on demand (21)
-      M_s[j, i]  = M_s[j, i - 1] + (L_s[j, i] - L_s[j, i - 1])              # Loans create deposits (22)
-      B_b[j, i]  = M_h[j, i] - M_s[j, i]                                    # Bills held by banks (23)
+      B_b[j, i]  = M_h[j, i] - L_s[j, i]                                    # Bills held by banks (22)
       FB[j, i]   = rl[j, i - 1] * L_s[j, i - 1] + rb[j, i - 1] * B_b[j, i - 1] -
-        rm[j, i - 1] * M_h[j, i - 1]                                         # Bank profits (24)
+        rm[j, i - 1] * M_h[j, i - 1]                                         # Bank profits (23)
 
       # D) GOVERNMENT AND CENTRAL BANK ####
-      F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (25)
-      G[j, i]    = G0[j, i] - psi * (rb[j, i - 1] - rbar) * B_s[j, i - 1]   # Fiscal rule (26)
-      PSBR[j, i] = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Borrowing requirement (27)
-      B_s[j, i]  = B_s[j, i - 1] + PSBR[j, i]                               # Supply of domestic bills (28)
-      B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i] - B_w[j, i]            # Central bank residual (29)
-      H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (30)
+      F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (24)
+      G[j, i]    = G0[j, i] - psi * (rb[j, i - 1] - rbar) * B_s[j, i - 1]   # Fiscal rule (25)
+      PSBR[j, i] = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Borrowing requirement (26)
+      B_s[j, i]  = B_s[j, i - 1] + PSBR[j, i]                               # Supply of domestic bills (27)
+      B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i] - B_w[j, i]            # Central bank residual (28)
+      H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (29)
 
       # E) REST OF THE WORLD ####
-      X[j, i]    = exp(eps0 + eps1 * log(xr[j, i - 1]) + eps2 * log(yw[j, i]))  # Exports (31)
-      IM[j, i]   = exp(mu0 - mu1 * log(xr[j, i - 1]) + mu2 * log(Y[j, i]))      # Imports (32)
-      TB[j, i]   = X[j, i] - IM[j, i]                                       # Trade balance (33)
+      X[j, i]    = exp(eps0 + eps1 * log(xr[j, i - 1]) + eps2 * log(yw[j, i]))  # Exports (30)
+      IM[j, i]   = exp(mu0 - mu1 * log(xr[j, i - 1]) + mu2 * log(Y[j, i]))      # Imports (31)
+      TB[j, i]   = X[j, i] - IM[j, i]                                       # Trade balance (32)
       CA[j, i]   = TB[j, i] + rw[j, i - 1] * BF_h[j, i - 1] * xr[j, i] -
-        rb[j, i - 1] * B_w[j, i - 1]                                         # Current account (34)
-      NETFA[j, i]= NETFA[j, i - 1] + CA[j, i] + CG[j, i]                    # Net foreign assets (35)
-      B_w[j, i]  = BF_h[j, i] * xr[j, i] - NETFA[j, i]                      # Domestic bills held by RoW (36)
-      xr[j, i]   = xr[j, i - 1] * exp(-phixr * CA[j, i] / max(Y[j, i], 1))  # Flexible exchange rate (37)
+        rb[j, i - 1] * B_w[j, i - 1]                                         # Current account (33)
+      NETFA[j, i]= NETFA[j, i - 1] + CA[j, i] + CG[j, i]                    # Net foreign assets (34)
+      B_w[j, i]  = BF_h[j, i] * xr[j, i] - NETFA[j, i]                      # Domestic bills held by RoW (35)
+      xr[j, i]   = xr[j, i - 1] * exp(-phixr * CA[j, i] / max(Y[j, i], 1))  # Flexible exchange rate (36)
     }
   }
 }

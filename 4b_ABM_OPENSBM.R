@@ -5,7 +5,7 @@
 #           foreign-sector set-up as in the OPENSIMPLEST model;
 #           agent-based set-up as in the Leeds lectures (AB-PC, AB-BMW)
 #  Author: Marco Veronese Passarella
-#  Last change: 27/11/2026
+#  Last change: 01/12/2026
 # *************************************************************************
 #  Conventions: upper-case = MACRO total; lower-case = MICRO (one household)
 # *************************************************************************
@@ -114,7 +114,7 @@ for (mc in 1:MC) {
   c  = rep(0, nHouseholds)   # Micro: consumption (LAST period)
 
   # Define and initialise the stocks, last period's output and the exchange rate (MACRO)
-  K = 0; L = 0; M_s = 0; B_b = 0; Ylag = 0     # Firms and banks
+  K = 0; L = 0; B_b = 0; Ylag = 0              # Firms and banks
   B_s = 0; B_cb = 0; H_s = 0                   # Government and central bank
   xr = 1; NETFA = 0; B_w = 0                   # Rest of the World
 
@@ -153,11 +153,10 @@ for (mc in 1:MC) {
     Y   = Xs + Gs + Is + sum(c) - IM                    # Macro: output (GDP) = domestic goods actually sold
 
     ## TICK 5: firms and banks ####
-    Llag = L; M_slag = M_s; B_blag = B_b
+    Llag = L; B_blag = B_b
     WB  = Y - rl * Llag - DA                            # Macro: wage bill = residual
     K   = K + Is - DA                                   # Macro: capital accumulation
     L   = L + Is - DA                                   # Macro: loans fund net investment  
-    M_s = M_s + (L - Llag)                              # Macro: loans create deposits
     FB  = rl * Llag + rb * B_blag - rm * sum(m)         # Macro: bank profits (m still lagged here)
 
     ## TICK 6: incomes, taxes, wealth ####
@@ -186,7 +185,7 @@ for (mc in 1:MC) {
     NETFA = NETFA + CA + sum(cg)                        # Macro: net foreign assets
     B_w   = sum(bf) * xr - NETFA                        # Macro: domestic bills held by RoW
     B_cblag = B_cb
-    B_b  = sum(m) - M_s                                 # Macro: bills held by banks
+    B_b  = sum(m) - L                                   # Macro: bills held by banks
     F_cb = rb * B_cb                                    # Macro: central bank profits (on last period's bills)
     PSBR = Gs + rb * B_s - sum(tax) - F_cb              # Macro: public sector borrowing requirement
     B_s  = B_s + PSBR                                   # Macro: supply of bills

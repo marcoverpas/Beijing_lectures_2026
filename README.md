@@ -2,7 +2,7 @@
 
 These lectures are delivered at the [Central University of Finance and Economics](https://www.cufe.edu.cn/) (CUFE), Beijing, in December 2026, as part of the *International Scholar Project*.
 
-*Last update: 27 November 2026.*
+*Last update: 1 December 2026.*
 
 <div align="center">
 <figure>
@@ -233,7 +233,7 @@ The net worth of firms is zero because loans and capital grow in step ($\Delta L
 | Change in bills       | $-\Delta B_h$                  |                            |                 | $-\Delta B_b$                    | $-\Delta B_{cb}$             | $+\Delta B_s$                | 0        |
 | **Column tot.**       | 0                              | 0                          | 0               | 0                                | 0                            | 0                            | 0        |
 
-**Equations.** Completing the accounting identities with behavioural equations, we obtain the following system of 28 difference equations (the numbers match those of the script of the model, `1a_SBM.R`). For households:
+**Equations.** Completing the accounting identities with behavioural equations, we obtain the following system of 27 difference equations (the numbers match those of the script of the model, `1a_SBM.R`). For households:
 
 $$YD = WB + F_b - T + r_{b,-1} \cdot B_{h,-1} + r_{m,-1} \cdot M_{h,-1} \quad \text{(1) [I]}$$
 
@@ -281,37 +281,35 @@ For banks:
 
 $$L_s = L_{s,-1} + \Delta L_d \quad \text{(19) [E]}$$
 
-$$M_s = M_{s,-1} + \Delta L_s \quad \text{(20) [I]}$$
+$$B_b = M_h - L_s \quad \text{(20) [I]}$$
 
-$$B_b = M_h - M_s \quad \text{(21) [I]}$$
+$$F_b = r_{l,-1} \cdot L_{s,-1} + r_{b,-1} \cdot B_{b,-1} - r_{m,-1} \cdot M_{h,-1} \quad \text{(21) [I]}$$
 
-$$F_b = r_{l,-1} \cdot L_{s,-1} + r_{b,-1} \cdot B_{b,-1} - r_{m,-1} \cdot M_{h,-1} \quad \text{(22) [I]}$$
+Banks grant all the loans that firms demand (19): this is the *endogenous money* mechanism of Model BMW, in which every new loan creates a deposit of the same amount. In Model BMW, where there are no bills and no central bank, the deposits held by households are therefore necessarily equal to the loans granted by banks. In Model SBM, households decide how many deposits they want to hold, so that deposits and loans need not coincide: banks invest the difference in government bills or, if it is negative, borrow from the central bank (20). This is simply the balance sheet of banks: their assets (loans and bills) are equal to their liabilities (the deposits held by households). Bank profits are distributed to households (21). With a single interest rate, they are zero. Finally, for the government and the central bank:
 
-Banks grant all the loans that firms demand (19), and every new loan creates a deposit of the same amount (20): this is the *endogenous money* mechanism of Model BMW, and $M_s$ measures the deposits created by lending. In Model BMW, where there are no bills and no central bank, the deposits held by households are necessarily equal to those created by lending, and $M_h = M_s$ is the hidden equation. In Model SBM, households decide how many deposits they want to hold, so that deposits held and deposits created by lending need not coincide: banks invest the difference in government bills or, if it is negative, borrow from the central bank (21). Bank profits are distributed to households (22). With a single interest rate, they are zero. Finally, for the government and the central bank:
+$$F_{cb} = r_{b,-1} \cdot B_{cb,-1} \quad \text{(22) [I]}$$
 
-$$F_{cb} = r_{b,-1} \cdot B_{cb,-1} \quad \text{(23) [I]}$$
+$$G = G_0 - \psi \cdot (r_{b,-1} - \bar{r}) \cdot B_{s,-1} \quad \text{(23) [B]}$$
 
-$$G = G_0 - \psi \cdot (r_{b,-1} - \bar{r}) \cdot B_{s,-1} \quad \text{(24) [B]}$$
+$$PSBR = G + r_{b,-1} \cdot B_{s,-1} - T - F_{cb} \quad \text{(24) [I]}$$
 
-$$PSBR = G + r_{b,-1} \cdot B_{s,-1} - T - F_{cb} \quad \text{(25) [I]}$$
+$$B_s = B_{s,-1} + PSBR \quad \text{(25) [I]}$$
 
-$$B_s = B_{s,-1} + PSBR \quad \text{(26) [I]}$$
+$$B_{cb} = B_s - B_h - B_b \quad \text{(26) [E]}$$
 
-$$B_{cb} = B_s - B_h - B_b \quad \text{(27) [E]}$$
+$$H_s = H_{s,-1} + \Delta B_{cb} \quad \text{(27) [I]}$$
 
-$$H_s = H_{s,-1} + \Delta B_{cb} \quad \text{(28) [I]}$$
-
-The central bank returns its profits to the government (23). Government spending follows a simple **fiscal rule** (24): when the interest rate rises above its reference value $\bar{r}$, the government cuts its spending by a share $\psi$ of the additional interest bill on public debt. With $\psi = 1$, spending plus interest payments equals what it would be at the reference rate, $G_0 + \bar{r} \cdot B_{s,-1}$. With $\psi = 0$, spending is entirely exogenous, as in Model PC. At the reference interest rate, $G = G_0$. The public sector borrowing requirement (25) is financed by issuing bills (26). The central bank buys all the bills that households and banks do not want (27), paying for them with newly issued cash (28). The exogenous component of government spending $G_0$, the interest rates ($r_b = r_m = r_l$) and all the coefficients are exogenous. The coefficients $\alpha_{10} = 0.68$ and $\alpha_{11} = 4$ give $\alpha_1 = 0.6$ at the baseline interest rate of 2%.
+The central bank returns its profits to the government (22). Government spending follows a simple **fiscal rule** (23): when the interest rate rises above its reference value $\bar{r}$, the government cuts its spending by a share $\psi$ of the additional interest bill on public debt. With $\psi = 1$, spending plus interest payments equals what it would be at the reference rate, $G_0 + \bar{r} \cdot B_{s,-1}$. With $\psi = 0$, spending is entirely exogenous, as in Model PC. At the reference interest rate, $G = G_0$. The public sector borrowing requirement (24) is financed by issuing bills (25). The central bank buys all the bills that households and banks do not want (26), paying for them with newly issued cash (27). The exogenous component of government spending $G_0$, the interest rates ($r_b = r_m = r_l$) and all the coefficients are exogenous. The coefficients $\alpha_{10} = 0.68$ and $\alpha_{11} = 4$ give $\alpha_1 = 0.6$ at the baseline interest rate of 2%.
 
 This rule is not part of Godley and Lavoie's basic models, where government spending is exogenous and only tax revenue responds to income. We add it because, without it, the interest-income channel dominates the effects of monetary policy: a higher interest rate raises the interest paid to households, public debt grows, and, through the fiscal anchor, national income must eventually rise until taxes cover the larger interest bill. In Model SBM, raising the interest rate from 2% to 3% raises GDP by about 13% in the long run with $\psi = 0$, but by less than 1% with $\psi = 1$ (exercise 1 of Box C). The rule is therefore a modelling choice that shapes the long-run effects of monetary policy, and it should be read as such. It is inactive whenever the interest rate is at its reference value, as in the baseline and in all the experiments on government spending.
 
-**The hidden equation.** Equation (28) determines the supply of cash, while equation (6) determines the demand for it. No equation forces the two to be equal, and yet they are, in every period:
+**The hidden equation.** Equation (27) determines the supply of cash, while equation (6) determines the demand for it. No equation forces the two to be equal, and yet they are, in every period:
 
 $$H_h = H_s$$
 
 This is the redundant equation of Model SBM. It holds because all the other equations, taken together, imply it. It is checked at the end of the code and in panel a) of Figures 4 and 5.
 
-**The steady state.** In the stationary state all stocks are constant, so the government budget must be balanced ($PSBR = 0$) and firms only replace depreciated capital ($K = L_d = \kappa \cdot Y$). With a single interest rate $r$, bank profits are zero. Imposing these conditions on equations (2), (10) and (25), we obtain the stationary level of national income:
+**The steady state.** In the stationary state all stocks are constant, so the government budget must be balanced ($PSBR = 0$) and firms only replace depreciated capital ($K = L_d = \kappa \cdot Y$). With a single interest rate $r$, bank profits are zero. Imposing these conditions on equations (2), (10) and (24), we obtain the stationary level of national income:
 
 $$Y^{\ast} = \frac{G + r \cdot (B_h^{\ast} + B_b^{\ast}) - \theta \cdot r \cdot (B_h^{\ast} + M_h^{\ast})}{\theta \cdot \left[ 1 - (r + \delta) \cdot \kappa \right]}$$
 
@@ -397,18 +395,17 @@ The core of the model is the block of equations inside the inner loop:
 
       # C) BANKS ####
       L_s[j, i]  = L_s[j, i - 1] + (L_d[j, i] - L_d[j, i - 1])              # Loans supplied on demand (19)
-      M_s[j, i]  = M_s[j, i - 1] + (L_s[j, i] - L_s[j, i - 1])              # Loans create deposits (20)
-      B_b[j, i]  = M_h[j, i] - M_s[j, i]                                    # Bills held by banks (21)
+      B_b[j, i]  = M_h[j, i] - L_s[j, i]                                    # Bills held by banks (20)
       FB[j, i]   = rl[j, i - 1] * L_s[j, i - 1] + rb[j, i - 1] * B_b[j, i - 1] -
-        rm[j, i - 1] * M_h[j, i - 1]                                         # Bank profits (22)
+        rm[j, i - 1] * M_h[j, i - 1]                                         # Bank profits (21)
 
       # D) GOVERNMENT AND CENTRAL BANK ####
-      F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (23)
-      G[j, i]    = G0[j, i] - psi * (rb[j, i - 1] - rbar) * B_s[j, i - 1]   # Fiscal rule (24)
-      PSBR[j, i] = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Borrowing requirement (25)
-      B_s[j, i]  = B_s[j, i - 1] + PSBR[j, i]                               # Supply of bills (26)
-      B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i]                        # Central bank residual (27)
-      H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (28)
+      F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (22)
+      G[j, i]    = G0[j, i] - psi * (rb[j, i - 1] - rbar) * B_s[j, i - 1]   # Fiscal rule (23)
+      PSBR[j, i] = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Borrowing requirement (24)
+      B_s[j, i]  = B_s[j, i - 1] + PSBR[j, i]                               # Supply of bills (25)
+      B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i]                        # Central bank residual (26)
+      H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (27)
     }
 ```
 
@@ -453,7 +450,7 @@ Notice that the order of the equations does not matter for the solution: since t
 > 1. **Monetary policy.** Raise the interest rate from 2% to 3% in the second scenario, instead of government spending. In the code, this means setting `rb[j, i]`, `rm[j, i]` and `rl[j, i]` equal to 0.03 when `i >= shockStart && j == 2`, and leaving `G0` unchanged. What happens to national income in the short run and in the long run? Why? Repeat the experiment with `psi <- 0`, so that the government does not react to its higher interest bill: what changes, and why? Finally, set `alpha11 <- 0` (and `alpha10 <- 0.6`). (Hint: who receives the interest paid by the government, and what happens to public debt in the long run?)
 > 1. **The paradox of thrift.** Lower the autonomous propensity to consume out of income, `alpha10`, in the second scenario. Compare the short-run and the long-run effects on national income, and explain them using the steady-state formula above.
 > 1. **The portfolio of households.** Raise `lambda10`. How does the composition of household wealth change? What happens to the bills held by banks and to the cash issued by the central bank?
-> 1. **Breaking an identity.** The safest way to see what happens when a model is not stock-flow consistent is to change one of its identities. In equation (25), drop the central bank profits, `F_cb[j, i]`, from the borrowing requirement of the government, as if the profits paid by the central bank were never received. Run the model again and look at panel a): what happens to the consistency check $H_h - H_s$, and why?
+> 1. **Breaking an identity.** The safest way to see what happens when a model is not stock-flow consistent is to change one of its identities. In equation (24), drop the central bank profits, `F_cb[j, i]`, from the borrowing requirement of the government, as if the profits paid by the central bank were never received. Run the model again and look at panel a): what happens to the consistency check $H_h - H_s$, and why?
 >
 > 👉 **Answers:** [here](ANSWERS.md#box-c---model-sbm).
 
@@ -515,9 +512,9 @@ Compared with Table 5, there is one more asset (foreign bills, converted into do
 | Change in foreign bills    | $-xr \cdot \Delta BF_h$                     |                            |                 |                                  |                              |                              | $+xr \cdot \Delta BF_h$                     | 0        |
 | **Column tot.**            | 0                                           | 0                          | 0               | 0                                | 0                            | 0                            | 0                                           | 0        |
 
-The column of the rest of the world in Table 8 shows that the current account of the domestic economy, $CA = X - IM + xr \cdot r_{w,-1} \cdot BF_{h,-1} - r_{b,-1} \cdot B_{w,-1}$, must be matched by a change in its net claims on the rest of the world, $xr \cdot \Delta BF_h - \Delta B_w$. Notice that there is no row for **capital gains**. When the domestic currency depreciates, the domestic-currency value of the foreign bills held by households, $xr \cdot BF_h$, rises, but no transaction takes place. Capital gains change the value of foreign bills in Table 7 without being transactions, so they do not appear in Table 8. They must be added to saving to compute the change in household wealth, and to the current account to compute the change in net foreign assets (equations (4) and (35) below).
+The column of the rest of the world in Table 8 shows that the current account of the domestic economy, $CA = X - IM + xr \cdot r_{w,-1} \cdot BF_{h,-1} - r_{b,-1} \cdot B_{w,-1}$, must be matched by a change in its net claims on the rest of the world, $xr \cdot \Delta BF_h - \Delta B_w$. Notice that there is no row for **capital gains**. When the domestic currency depreciates, the domestic-currency value of the foreign bills held by households, $xr \cdot BF_h$, rises, but no transaction takes place. Capital gains change the value of foreign bills in Table 7 without being transactions, so they do not appear in Table 8. They must be added to saving to compute the change in household wealth, and to the current account to compute the change in net foreign assets (equations (4) and (34) below).
 
-**Equations.** Model OPENSBM-FLEX has 37 equations (the numbers match those of the script of the model, `1c_OPENSBM_FLEX.R`). The equations of firms, banks and the government are those of Model SBM. Below, we only report the equations that change or are added. For households:
+**Equations.** Model OPENSBM-FLEX has 36 equations (the numbers match those of the script of the model, `1c_OPENSBM_FLEX.R`). The equations of firms, banks and the government are those of Model SBM. Below, we only report the equations that change or are added. For households:
 
 $$YD = WB + F_b - T + r_{b,-1} \cdot B_{h,-1} + r_{m,-1} \cdot M_{h,-1} + xr \cdot r_{w,-1} \cdot BF_{h,-1} \quad \text{(1) [I]}$$
 
@@ -539,25 +536,25 @@ $$Y = C + I + G + X - IM \quad \text{(11) [E]}$$
 
 Since domestic bills are now also held by the rest of the world, the central bank buys what is left after households, banks *and* foreign investors have satisfied their demand:
 
-$$B_{cb} = B_s - B_h - B_b - B_w \quad \text{(29) [E]}$$
+$$B_{cb} = B_s - B_h - B_b - B_w \quad \text{(28) [E]}$$
 
 The rest of the world is described by seven equations:
 
-$$\ln X = \varepsilon_0 + \varepsilon_1 \cdot \ln xr_{-1} + \varepsilon_2 \cdot \ln Y_w \quad \text{(31) [B]}$$
+$$\ln X = \varepsilon_0 + \varepsilon_1 \cdot \ln xr_{-1} + \varepsilon_2 \cdot \ln Y_w \quad \text{(30) [B]}$$
 
-$$\ln IM = \iota_0 - \iota_1 \cdot \ln xr_{-1} + \iota_2 \cdot \ln Y \quad \text{(32) [B]}$$
+$$\ln IM = \iota_0 - \iota_1 \cdot \ln xr_{-1} + \iota_2 \cdot \ln Y \quad \text{(31) [B]}$$
 
-$$TB = X - IM \quad \text{(33) [I]}$$
+$$TB = X - IM \quad \text{(32) [I]}$$
 
-$$CA = TB + xr \cdot r_{w,-1} \cdot BF_{h,-1} - r_{b,-1} \cdot B_{w,-1} \quad \text{(34) [I]}$$
+$$CA = TB + xr \cdot r_{w,-1} \cdot BF_{h,-1} - r_{b,-1} \cdot B_{w,-1} \quad \text{(33) [I]}$$
 
-$$NETFA = NETFA_{-1} + CA + CG \quad \text{(35) [I]}$$
+$$NETFA = NETFA_{-1} + CA + CG \quad \text{(34) [I]}$$
 
-$$B_w = xr \cdot BF_h - NETFA \quad \text{(36) [I]}$$
+$$B_w = xr \cdot BF_h - NETFA \quad \text{(35) [I]}$$
 
-$$xr = xr_{-1} \cdot \exp \left( -\phi_{xr} \cdot \frac{CA}{Y} \right) \quad \text{(37) [B]}$$
+$$xr = xr_{-1} \cdot \exp \left( -\phi_{xr} \cdot \frac{CA}{Y} \right) \quad \text{(36) [B]}$$
 
-Exports depend on foreign income and imports on domestic income, with unit elasticities ($\varepsilon_2 = \iota_2 = 1$). A depreciation of the domestic currency (a rise in $xr$) makes domestic goods cheaper for foreign buyers and foreign goods dearer for domestic buyers, with a lag of one period (31)-(32). The trade balance (33) plus net interest income from abroad gives the current account (34). Net foreign assets change with the current account and with capital gains (35). The rest of the world is modelled in the simplest possible way: it has no behavioural equations of its own, and its holdings of domestic bills are a residual, which ensures that the foreign financial position of the economy is consistent with its current account (36). Finally, the exchange rate depreciates when the current account is in deficit and appreciates when it is in surplus (37). The coefficient $\phi_{xr} = 3$ sets the speed of adjustment, and the exponential form ensures that $xr$ remains positive. With $\varepsilon_0 = \ln 0.1$, $\iota_0 = \ln 0.2$ and $Y_w = 200$, exports would be ¥20 and imports one-fifth of GDP at $xr = 1$. Unless otherwise stated, the other coefficients are those of Model SBM, while the portfolio coefficients are $\lambda_{10} = 0.15$, $\lambda_{20} = 0.1$ and $\lambda_{11} = \lambda_{12} = \lambda_{21} = \lambda_{22} = 1$.
+Exports depend on foreign income and imports on domestic income, with unit elasticities ($\varepsilon_2 = \iota_2 = 1$). A depreciation of the domestic currency (a rise in $xr$) makes domestic goods cheaper for foreign buyers and foreign goods dearer for domestic buyers, with a lag of one period (30)-(31). The trade balance (32) plus net interest income from abroad gives the current account (33). Net foreign assets change with the current account and with capital gains (34). The rest of the world is modelled in the simplest possible way: it has no behavioural equations of its own, and its holdings of domestic bills are a residual, which ensures that the foreign financial position of the economy is consistent with its current account (35). Finally, the exchange rate depreciates when the current account is in deficit and appreciates when it is in surplus (36). The coefficient $\phi_{xr} = 3$ sets the speed of adjustment, and the exponential form ensures that $xr$ remains positive. With $\varepsilon_0 = \ln 0.1$, $\iota_0 = \ln 0.2$ and $Y_w = 200$, exports would be ¥20 and imports one-fifth of GDP at $xr = 1$. Unless otherwise stated, the other coefficients are those of Model SBM, while the portfolio coefficients are $\lambda_{10} = 0.15$, $\lambda_{20} = 0.1$ and $\lambda_{11} = \lambda_{12} = \lambda_{21} = \lambda_{22} = 1$.
 
 **The hidden equation and the steady state.** The redundant equation is still $H_h = H_s$, which is checked in the code as in Model SBM. In the stationary state, two conditions must now hold at the same time: the government budget must be balanced ($PSBR = 0$), and the current account must be balanced ($CA = 0$), otherwise net foreign assets would keep changing. With a flexible exchange rate, both conditions can be met: the fiscal anchor still pins down national income, while the exchange rate adjusts until the trade balance offsets net interest payments from abroad. With the baseline parameters, national income converges to about ¥132, almost exactly as in Model SBM, and the domestic currency depreciates by about 19% ($xr \approx 1.19$). This is because, at $xr = 1$, imports (about ¥26) would exceed exports (¥20).
 
@@ -584,25 +581,25 @@ src="beijing_figures/OPENSBM_experiment.gif" alt="Effects of higher government s
 
 #### 🛠️ Hands-on: what changes in the code
 
-The structure of `1c_OPENSBM_FLEX.R` is the same as that of `1a_SBM.R`. The new parameters are the coefficients of the export and import equations (`eps0`-`eps2`, `mu0`-`mu2`), the portfolio coefficients of foreign bills (`lambda20`-`lambda22`) and the speed of adjustment of the exchange rate (`phixr`). The foreign interest rate (`rw`) and foreign income (`yw`) are exogenous matrices, which can be shocked in one scenario only, exactly like government spending. The exchange rate (`xr`) is also defined as a matrix, but it is overwritten by equation (37) in every period. The new block of equations is:
+The structure of `1c_OPENSBM_FLEX.R` is the same as that of `1a_SBM.R`. The new parameters are the coefficients of the export and import equations (`eps0`-`eps2`, `mu0`-`mu2`), the portfolio coefficients of foreign bills (`lambda20`-`lambda22`) and the speed of adjustment of the exchange rate (`phixr`). The foreign interest rate (`rw`) and foreign income (`yw`) are exogenous matrices, which can be shocked in one scenario only, exactly like government spending. The exchange rate (`xr`) is also defined as a matrix, but it is overwritten by equation (36) in every period. The new block of equations is:
 
 ```r
       # E) REST OF THE WORLD ####
-      X[j, i]    = exp(eps0 + eps1 * log(xr[j, i - 1]) + eps2 * log(yw[j, i]))  # Exports (31)
-      IM[j, i]   = exp(mu0 - mu1 * log(xr[j, i - 1]) + mu2 * log(Y[j, i]))      # Imports (32)
-      TB[j, i]   = X[j, i] - IM[j, i]                                       # Trade balance (33)
+      X[j, i]    = exp(eps0 + eps1 * log(xr[j, i - 1]) + eps2 * log(yw[j, i]))  # Exports (30)
+      IM[j, i]   = exp(mu0 - mu1 * log(xr[j, i - 1]) + mu2 * log(Y[j, i]))      # Imports (31)
+      TB[j, i]   = X[j, i] - IM[j, i]                                       # Trade balance (32)
       CA[j, i]   = TB[j, i] + rw[j, i - 1] * BF_h[j, i - 1] * xr[j, i] -
-        rb[j, i - 1] * B_w[j, i - 1]                                         # Current account (34)
-      NETFA[j, i]= NETFA[j, i - 1] + CA[j, i] + CG[j, i]                    # Net foreign assets (35)
-      B_w[j, i]  = BF_h[j, i] * xr[j, i] - NETFA[j, i]                      # Domestic bills held by RoW (36)
-      xr[j, i]   = xr[j, i - 1] * exp(-phixr * CA[j, i] / max(Y[j, i], 1))  # Flexible exchange rate (37)
+        rb[j, i - 1] * B_w[j, i - 1]                                         # Current account (33)
+      NETFA[j, i]= NETFA[j, i - 1] + CA[j, i] + CG[j, i]                    # Net foreign assets (34)
+      B_w[j, i]  = BF_h[j, i] * xr[j, i] - NETFA[j, i]                      # Domestic bills held by RoW (35)
+      xr[j, i]   = xr[j, i - 1] * exp(-phixr * CA[j, i] / max(Y[j, i], 1))  # Flexible exchange rate (36)
 ```
 
-Notice that the exchange rate enters the export and import equations with a lag, while it is determined simultaneously with the current account in equation (37). This is a typical choice in SFC models: trade flows take time to respond to relative prices.
+Notice that the exchange rate enters the export and import equations with a lag, while it is determined simultaneously with the current account in equation (36). This is a typical choice in SFC models: trade flows take time to respond to relative prices.
 
 > ### 📦 Box D - What if the exchange rate is fixed?
 >
-> The file `1b_OPENSBM_FIX.R` contains a version of the model in which the central bank pegs the exchange rate. Equation (37) is dropped, so that the model has 36 equations, and capital gains are always zero. All the coefficients are those of Model OPENSBM-FLEX. With a fixed exchange rate, the baseline reaches a stationary state only for one specific value of the peg, which is calibrated in the code ($\bar{xr} \approx 1.06$). In the early periods, when national income is still low, exports exceed imports and the economy accumulates claims on the rest of the world. In the stationary state, net foreign assets are about ¥94, and the interest earned on them exactly offsets a trade deficit of about ¥1.9. Since these claims exceed the foreign bills held by households, the holdings of domestic bills by the rest of the world are negative (about −¥61): this can be read as foreign reserves accumulated by the central bank to defend the peg.
+> The file `1b_OPENSBM_FIX.R` contains a version of the model in which the central bank pegs the exchange rate. Equation (36) is dropped, so that the model has 35 equations, and capital gains are always zero. All the coefficients are those of Model OPENSBM-FLEX. With a fixed exchange rate, the baseline reaches a stationary state only for one specific value of the peg, which is calibrated in the code ($\bar{xr} \approx 1.06$). In the early periods, when national income is still low, exports exceed imports and the economy accumulates claims on the rest of the world. In the stationary state, net foreign assets are about ¥94, and the interest earned on them exactly offsets a trade deficit of about ¥1.9. Since these claims exceed the foreign bills held by households, the holdings of domestic bills by the rest of the world are negative (about −¥61): this can be read as foreign reserves accumulated by the central bank to defend the peg.
 >
 > Run the government-spending experiment with this version. Figure 7 compares the current account and net foreign assets under the two regimes. With a fixed exchange rate, the economy cannot reach a new stationary state: the fiscal anchor requires $PSBR = 0$, while external stability requires $CA = 0$, and there is only one variable (national income) that can adjust. Higher spending generates a permanent trade deficit, which is financed by selling domestic bills to the rest of the world. The interest payments on the growing foreign debt widen the current account deficit, which in turn raises the debt: the **twin deficits** feed each other and diverge. Under a flexible exchange rate, instead, net foreign assets remain close to zero (about ¥0.25 in the baseline and −¥1.2 after the shock, too small to be seen in Figure 7). Any current account imbalance moves the exchange rate in the direction that removes it, so that the deficit is small and short-lived, and the foreign bills held by households are almost exactly matched by the domestic bills held by the rest of the world.
 >
@@ -749,7 +746,7 @@ The key additional assumptions are:
 
 Since the three industries are consolidated in a single firm sector, the balance-sheet and transactions-flow matrices of Model IO-SBM are exactly those of Model SBM (Tables 5 and 6). Purchases of intermediate goods are transactions *within* the firm sector, which cancel out in the consolidated matrices. This is why the IO table (Table 10) is a necessary complement to the SFC matrices: it records the inter-industry flows that the consolidated matrices cannot show.
 
-**Equations.** Model IO-SBM has 31 equations (the numbers match those of the script of the model, `2a_IO_SBM.R`). The equations of households, banks and the government are those of Model SBM. Two equations of firms change. Total employment is now the sum of employment in the three industries, and the target capital stock depends on the gross output of each industry, as explained in Section 3.1:
+**Equations.** Model IO-SBM has 30 equations (the numbers match those of the script of the model, `2a_IO_SBM.R`). The equations of households, banks and the government are those of Model SBM. Two equations of firms change. Total employment is now the sum of employment in the three industries, and the target capital stock depends on the gross output of each industry, as explained in Section 3.1:
 
 $$N = \sum_j N_j \quad \text{(11) [I]}$$
 
@@ -877,7 +874,7 @@ $$\mu_j = \mu_{0j} + \mu_1 \cdot \left( \frac{x_{j,-1}}{x^N_{j,-1}} - 1 \right) 
 
 with $\mu_1 = 0.2$ and $\phi_N = 0.1$. When demand rises, firms raise their mark-ups and current prices rise above reproduction prices. As normal output catches up with actual output, mark-ups return to their normal levels and current prices converge back to reproduction prices. Demand affects relative prices and distribution in the short run, but not in the long run, which is consistent with the classical view that normal prices are governed by technique and distribution.
 
-**Equations.** Model IO-SBM with Sraffa-like prices has 43 equations. In what follows, the numbers in brackets refer to the equations of the script of the model, `2b_IO_SBM_SRAFFA.R`. Besides the price block, three groups of equations change with respect to the fixed-price closure.
+**Equations.** Model IO-SBM with Sraffa-like prices has 42 equations. In what follows, the numbers in brackets refer to the equations of the script of the model, `2b_IO_SBM_SRAFFA.R`. Besides the price block, three groups of equations change with respect to the fixed-price closure.
 
 First, real and nominal variables must now be distinguished, and all the components of final demand are decided in real terms. Households decide their real consumption on the basis of their real disposable income and their real wealth, that is, their nominal values deflated by the consumer price index (5). Nominal consumption is real consumption times the consumer price index (6). Government spending is set in real terms, as in Model SBM, and its nominal value depends on the price of the goods purchased (10). Investment is also decided in real terms (20), and firms pay for it at the current price of investment goods (21):
 
@@ -895,7 +892,7 @@ $$WB = w \cdot N \quad \text{(15) [I]}$$
 
 $$F_f = Y - WB - AF - r_{l,-1} \cdot L_{d,-1} \quad \text{(16) [I]}$$
 
-Third, amortisation funds are set aside at the replacement cost of capital, $AF = p_i \cdot DA$ (19), and the fiscal rule is expressed in real terms (39). The other equations are unchanged: in particular, wealth, income and the portfolio choices of households are still expressed in nominal terms. In the transactions-flow matrix, the only change is a new row recording the distributed profits of firms ($+F_f$ for households, $-F_f$ for the current account of firms).
+Third, amortisation funds are set aside at the replacement cost of capital, $AF = p_i \cdot DA$ (19), and the fiscal rule is expressed in real terms (38). The other equations are unchanged: in particular, wealth, income and the portfolio choices of households are still expressed in nominal terms. In the transactions-flow matrix, the only change is a new row recording the distributed profits of firms ($+F_f$ for households, $-F_f$ for the current account of firms).
 
 **An experiment: higher government spending.** Real government spending rises from ¥20 to ¥25 at period 101. Figure 11 shows the results. Real GDP follows a path similar to that of the fixed-price closure, rising from about ¥130 to about ¥163 (at constant prices). As output exceeds its normal level, mark-ups rise, and so do prices: the GDP deflator rises by about 2.5% within four periods. Since the nominal wage rate is fixed, the real wage falls by about 2.4%. The rise in prices is temporary: as normal output catches up with actual output, mark-ups return to their normal levels, and prices and the real wage go back to their baseline levels after about 70 periods.
 
@@ -1021,7 +1018,7 @@ The IO structure is a natural partner for the ecological block. Energy and mater
 
 📄 **R code:** [`3a_ECO_IO_SBM_CLIMATE.R`](3a_ECO_IO_SBM_CLIMATE.R)
 
-Model **ECO-IO-SBM** with the climate block is Model IO-SBM plus nine equations. The code is in `3a_ECO_IO_SBM_CLIMATE.R`, and the model has 40 equations. The key additional assumptions are:
+Model **ECO-IO-SBM** with the climate block is Model IO-SBM plus nine equations. The code is in `3a_ECO_IO_SBM_CLIMATE.R`, and the model has 39 equations. The key additional assumptions are:
 
 1. Production requires energy, in fixed proportions that differ across industries
 1. Energy is either renewable or non-renewable, and only non-renewable energy generates CO<sub>2</sub> emissions
@@ -1112,7 +1109,7 @@ Notice that `sum(eps_en * x[j, i, ])` is the scalar product between the vector o
 
 📄 **R code:** [`3b_ECO_IO_SBM_FULL.R`](3b_ECO_IO_SBM_FULL.R)
 
-The climate block only considers energy and emissions. The full ecological block of Model **ECO-IO-SBM-FULL**, in `3b_ECO_IO_SBM_FULL.R`, also tracks **matter**: the extraction of raw materials, the accumulation of durable goods, their discard, recycling and waste, and the depletion of matter and energy reserves. The model has 56 equations, and the additional ones follow [Dafermos et al. (2017)](#references) and Model ECO-3IO-PC of the [Florence keynote speech](https://github.com/marcoverpas/keynote_speech_Florence#23---model-eco-3io-pc). The key additional assumptions are:
+The climate block only considers energy and emissions. The full ecological block of Model **ECO-IO-SBM-FULL**, in `3b_ECO_IO_SBM_FULL.R`, also tracks **matter**: the extraction of raw materials, the accumulation of durable goods, their discard, recycling and waste, and the depletion of matter and energy reserves. The model has 55 equations, and the additional ones follow [Dafermos et al. (2017)](#references) and Model ECO-3IO-PC of the [Florence keynote speech](https://github.com/marcoverpas/keynote_speech_Florence#23---model-eco-3io-pc). The key additional assumptions are:
 
 1. Production requires matter, in fixed proportions that differ across industries
 1. Part of the consumption goods are durable, and only durable goods accumulate in the socio-economic stock, while the material content of non-durable goods and intermediate inputs becomes waste within the period
@@ -1195,7 +1192,7 @@ src="beijing_figures/ECO_flows.png" alt="Emissions by industry, matter flows and
 
 📄 **R code:** [`3c_ECO_IO_OPENSBM_CLIMATE.R`](3c_ECO_IO_OPENSBM_CLIMATE.R) (climate block) · [`3d_ECO_IO_OPENSBM_FULL.R`](3d_ECO_IO_OPENSBM_FULL.R) (full ecological block)
 
-The open-economy versions, Model ECO-IO-OPENSBM (`3c_ECO_IO_OPENSBM_CLIMATE.R`, 53 equations) and Model ECO-IO-OPENSBM-FULL (`3d_ECO_IO_OPENSBM_FULL.R`, 69 equations), add the ecological blocks to the fixed-price open IO model of Section 3.4. Since the ecological block is computed from domestic gross output, emissions are **production-based**: the emissions generated abroad to produce the goods imported by the domestic economy are not counted, while those generated at home to produce exports are. This is the standard convention in national emission inventories, but it can give a misleading picture of the environmental responsibility of an economy, since part of the emissions associated with its consumption may be "outsourced" to the rest of the world (carbon leakage). The distinction between production-based and consumption-based emissions is particularly relevant for an export-oriented economy like China.
+The open-economy versions, Model ECO-IO-OPENSBM (`3c_ECO_IO_OPENSBM_CLIMATE.R`, 52 equations) and Model ECO-IO-OPENSBM-FULL (`3d_ECO_IO_OPENSBM_FULL.R`, 68 equations), add the ecological blocks to the fixed-price open IO model of Section 3.4. Since the ecological block is computed from domestic gross output, emissions are **production-based**: the emissions generated abroad to produce the goods imported by the domestic economy are not counted, while those generated at home to produce exports are. This is the standard convention in national emission inventories, but it can give a misleading picture of the environmental responsibility of an economy, since part of the emissions associated with its consumption may be "outsourced" to the rest of the world (carbon leakage). The distinction between production-based and consumption-based emissions is particularly relevant for an export-oriented economy like China.
 
 In the baseline, the gross output of the open economy is larger than that of the closed economy, because domestic industries also produce for export, and exports are concentrated in energy-intensive manufacturing. As a result, emissions are higher, and the temperature anomaly at period 200 is about 3.24°C, against 3.10°C. The fiscal expansion raises it to about 3.37°C. Model ECO-IO-OPENSBM-FULL behaves in the same way, with the addition of the matter block. Extending these models with consumption-based emissions would require a description of the technology of the rest of the world, for instance through a multi-regional IO table: this is a natural next step, which we leave to the reader.
 

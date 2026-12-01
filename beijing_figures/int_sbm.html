@@ -313,7 +313,7 @@ function simulate(p) {
   const fill = v => new Array(nPeriods + 1).fill(v);
   const YD = fill(0), TAX = fill(0), V = fill(0), alpha1 = fill(0), C = fill(0), H_h = fill(0), B_h = fill(0), M_h = fill(0);
   const Y = fill(0), WB = fill(0), N = fill(0), w = fill(0), KT = fill(0), DA = fill(0), AF = fill(0), I = fill(0), K = fill(0), L_d = fill(0);
-  const L_s = fill(0), M_s = fill(0), B_b = fill(0), FB = fill(0);
+  const L_s = fill(0), B_b = fill(0), FB = fill(0);
   const F_cb = fill(0), PSBR = fill(0), B_s = fill(0), B_cb = fill(0), H_s = fill(0);
   const G0 = fill(init.G), G = fill(init.G), r = fill(init.r);
 
@@ -345,16 +345,15 @@ function simulate(p) {
       L_d[i] = L_d[i - 1] + I[i] - AF[i];                                                  // (18)
       // C) BANKS
       L_s[i] = L_s[i - 1] + (L_d[i] - L_d[i - 1]);                                         // (19)
-      M_s[i] = M_s[i - 1] + (L_s[i] - L_s[i - 1]);                                         // (20)
-      B_b[i] = M_h[i] - M_s[i];                                                            // (21)
-      FB[i] = rl[i - 1] * L_s[i - 1] + rb[i - 1] * B_b[i - 1] - rm[i - 1] * M_h[i - 1];    // (22)
+      B_b[i] = M_h[i] - L_s[i];                                                            // (20)
+      FB[i] = rl[i - 1] * L_s[i - 1] + rb[i - 1] * B_b[i - 1] - rm[i - 1] * M_h[i - 1];    // (21)
       // D) GOVERNMENT AND CENTRAL BANK
-      F_cb[i] = rb[i - 1] * B_cb[i - 1];                                                   // (23)
-      G[i] = G0[i] - psi * (rb[i - 1] - rbar) * B_s[i - 1];                               // (24)
-      PSBR[i] = G[i] + rb[i - 1] * B_s[i - 1] - TAX[i] - F_cb[i];                          // (25)
-      B_s[i] = B_s[i - 1] + PSBR[i];                                                       // (26)
-      B_cb[i] = B_s[i] - B_h[i] - B_b[i];                                                  // (27)
-      H_s[i] = H_s[i - 1] + (B_cb[i] - B_cb[i - 1]);                                       // (28)
+      F_cb[i] = rb[i - 1] * B_cb[i - 1];                                                   // (22)
+      G[i] = G0[i] - psi * (rb[i - 1] - rbar) * B_s[i - 1];                               // (23)
+      PSBR[i] = G[i] + rb[i - 1] * B_s[i - 1] - TAX[i] - F_cb[i];                          // (24)
+      B_s[i] = B_s[i - 1] + PSBR[i];                                                       // (25)
+      B_cb[i] = B_s[i] - B_h[i] - B_b[i];                                                  // (26)
+      H_s[i] = H_s[i - 1] + (B_cb[i] - B_cb[i - 1]);                                       // (27)
     }
   }
   return { YD, C, V, H_h, B_h, M_h, Y, I, K, KT, DA, L_d, B_b, PSBR, B_s, H_s };

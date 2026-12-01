@@ -5,7 +5,7 @@
 #           IO core as in the Leeds lectures (IO-PC, IO-BMW);
 #           ecological block as in the ECO-3IO-PC model (Florence keynote)
 #  Author: Marco Veronese Passarella
-#  Last change: 20/11/2026
+#  Last change: 01/12/2026
 # *************************************************************************
 
 # Clear environment
@@ -94,7 +94,6 @@ TEMP  <- matrix(temp0, nScenarios, nPeriods)  # Atmospheric temperature anomaly
 
 # C) Banks
 L_s   <- matrix(0, nScenarios, nPeriods)  # Supply of bank loans
-M_s   <- matrix(0, nScenarios, nPeriods)  # Supply of bank deposits
 B_b   <- matrix(0, nScenarios, nPeriods)  # Bills held by banks (if < 0, CB advances)
 FB    <- matrix(0, nScenarios, nPeriods)  # Bank profits (distributed to households)
 
@@ -167,18 +166,17 @@ for (j in 1:nScenarios) {
       
       # C) BANKS ####
       L_s[j, i]  = L_s[j, i - 1] + (L_d[j, i] - L_d[j, i - 1])              # Loans supplied on demand (31)
-      M_s[j, i]  = M_s[j, i - 1] + (L_s[j, i] - L_s[j, i - 1])              # Loans create deposits (32)
-      B_b[j, i]  = M_h[j, i] - M_s[j, i]                                    # Bills held by banks (33)
+      B_b[j, i]  = M_h[j, i] - L_s[j, i]                                    # Bills held by banks (32)
       FB[j, i]   = rl[j, i - 1] * L_s[j, i - 1] + rb[j, i - 1] * B_b[j, i - 1] -
-        rm[j, i - 1] * M_h[j, i - 1]                                         # Bank profits (34)
+        rm[j, i - 1] * M_h[j, i - 1]                                         # Bank profits (33)
 
       # D) GOVERNMENT AND CENTRAL BANK ####
-      F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (35)
-      G[j, i]    = G0[j, i] - psi * (rb[j, i - 1] - rbar) * B_s[j, i - 1]   # Fiscal rule (36)
-      PSBR[j, i] = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Borrowing requirement (37)
-      B_s[j, i]  = B_s[j, i - 1] + PSBR[j, i]                               # Supply of bills (38)
-      B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i]                        # Central bank residual (39)
-      H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (40)
+      F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (34)
+      G[j, i]    = G0[j, i] - psi * (rb[j, i - 1] - rbar) * B_s[j, i - 1]   # Fiscal rule (35)
+      PSBR[j, i] = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Borrowing requirement (36)
+      B_s[j, i]  = B_s[j, i - 1] + PSBR[j, i]                               # Supply of bills (37)
+      B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i]                        # Central bank residual (38)
+      H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (39)
     }
   }
 }

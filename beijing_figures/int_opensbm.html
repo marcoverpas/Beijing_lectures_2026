@@ -313,7 +313,7 @@ function simulate(p) {
   const fill = v => new Array(nPeriods + 1).fill(v);
   const YD = fill(0), CG = fill(0), TAX = fill(0), V = fill(0), alpha1 = fill(0), C = fill(0), H_h = fill(0), B_h = fill(0), BF_h = fill(0), M_h = fill(0);
   const Y = fill(0), WB = fill(0), N = fill(0), w = fill(0), KT = fill(0), DA = fill(0), AF = fill(0), I = fill(0), K = fill(0), L_d = fill(0);
-  const L_s = fill(0), M_s = fill(0), B_b = fill(0), FB = fill(0);
+  const L_s = fill(0), B_b = fill(0), FB = fill(0);
   const F_cb = fill(0), PSBR = fill(0), B_s = fill(0), B_cb = fill(0), H_s = fill(0), G = fill(0);
   const X = fill(0), IM = fill(0), TB = fill(0), CA = fill(0), NETFA = fill(0), B_w = fill(0), xr = fill(1);
   const r = fill(init.r), rw = fill(init.rw), yw = fill(init.yw);
@@ -348,24 +348,23 @@ function simulate(p) {
       L_d[i] = L_d[i - 1] + I[i] - AF[i];                                                                 // (20)
       // C) BANKS
       L_s[i] = L_s[i - 1] + (L_d[i] - L_d[i - 1]);                                                        // (21)
-      M_s[i] = M_s[i - 1] + (L_s[i] - L_s[i - 1]);                                                        // (22)
-      B_b[i] = M_h[i] - M_s[i];                                                                           // (23)
-      FB[i] = rl[i - 1] * L_s[i - 1] + rb[i - 1] * B_b[i - 1] - rm[i - 1] * M_h[i - 1];                   // (24)
+      B_b[i] = M_h[i] - L_s[i];                                                                           // (22)
+      FB[i] = rl[i - 1] * L_s[i - 1] + rb[i - 1] * B_b[i - 1] - rm[i - 1] * M_h[i - 1];                   // (23)
       // D) GOVERNMENT AND CENTRAL BANK
-      F_cb[i] = rb[i - 1] * B_cb[i - 1];                                                                  // (25)
-      G[i] = q.G - psi * (rb[i - 1] - rbar) * B_s[i - 1];                                                 // (26)
-      PSBR[i] = G[i] + rb[i - 1] * B_s[i - 1] - TAX[i] - F_cb[i];                                         // (27)
-      B_s[i] = B_s[i - 1] + PSBR[i];                                                                      // (28)
-      B_cb[i] = B_s[i] - B_h[i] - B_b[i] - B_w[i];                                                        // (29)
-      H_s[i] = H_s[i - 1] + (B_cb[i] - B_cb[i - 1]);                                                      // (30)
+      F_cb[i] = rb[i - 1] * B_cb[i - 1];                                                                  // (24)
+      G[i] = q.G - psi * (rb[i - 1] - rbar) * B_s[i - 1];                                                 // (25)
+      PSBR[i] = G[i] + rb[i - 1] * B_s[i - 1] - TAX[i] - F_cb[i];                                         // (26)
+      B_s[i] = B_s[i - 1] + PSBR[i];                                                                      // (27)
+      B_cb[i] = B_s[i] - B_h[i] - B_b[i] - B_w[i];                                                        // (28)
+      H_s[i] = H_s[i - 1] + (B_cb[i] - B_cb[i - 1]);                                                      // (29)
       // E) REST OF THE WORLD
-      X[i] = Math.exp(eps0 + eps1 * Math.log(xr[i - 1]) + eps2 * Math.log(yw[i]));                        // (31)
-      IM[i] = Math.exp(mu0 - mu1 * Math.log(xr[i - 1]) + mu2 * Math.log(Y[i]));                           // (32)
-      TB[i] = X[i] - IM[i];                                                                               // (33)
-      CA[i] = TB[i] + rw[i - 1] * BF_h[i - 1] * xr[i] - rb[i - 1] * B_w[i - 1];                           // (34)
-      NETFA[i] = NETFA[i - 1] + CA[i] + CG[i];                                                            // (35)
-      B_w[i] = BF_h[i] * xr[i] - NETFA[i];                                                                // (36)
-      xr[i] = xr[i - 1] * Math.exp(-phixr * CA[i] / Math.max(Y[i], 1));                                   // (37)
+      X[i] = Math.exp(eps0 + eps1 * Math.log(xr[i - 1]) + eps2 * Math.log(yw[i]));                        // (30)
+      IM[i] = Math.exp(mu0 - mu1 * Math.log(xr[i - 1]) + mu2 * Math.log(Y[i]));                           // (31)
+      TB[i] = X[i] - IM[i];                                                                               // (32)
+      CA[i] = TB[i] + rw[i - 1] * BF_h[i - 1] * xr[i] - rb[i - 1] * B_w[i - 1];                           // (33)
+      NETFA[i] = NETFA[i - 1] + CA[i] + CG[i];                                                            // (34)
+      B_w[i] = BF_h[i] * xr[i] - NETFA[i];                                                                // (35)
+      xr[i] = xr[i - 1] * Math.exp(-phixr * CA[i] / Math.max(Y[i], 1));                                   // (36)
     }
   }
   return { Y, C, I, X, IM, TB, CA, NETFA, B_w, xr, PSBR, B_s, H_h, H_s, V };
