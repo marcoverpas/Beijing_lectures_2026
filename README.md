@@ -133,7 +133,7 @@ In practice, each model is built around two tables. The **balance-sheet matrix**
 
 **Identities, behaviour and the hidden equation.** The columns and rows of the two matrices give the **accounting identities** of the model: for instance, the household column says that disposable income not spent on consumption must be added to the stock of money held. The identities are then closed with **behavioural equations**, usually simple rules of thumb and stock-flow norms describing how each sector spends, saves, invests and allocates its wealth across assets, and with **equilibrium conditions**, which state that the supply of an item is equal to the demand for it (for instance, firms produce what is demanded, and banks supply all the loans that firms demand), together with the choice of the exogenous variables (government spending, interest rates, and so on). Because the matrices are watertight, every model contains one **redundant** (or *hidden*) equation, logically implied by all the others. This is the SFC counterpart of Walras' law. The hidden equation is omitted from the code and used instead to check that the model is correctly specified: if it does not hold in the simulations, an error has been made somewhere. In all the models of this repository, the hidden equation is the equality between the cash demanded by households and the cash supplied by the central bank, $H_h = H_s$.
 
-In the models presented in class (Sections 2.1, 2.2, 3.2, 3.3 and 4.2), each numbered equation is followed by its type: **[I]** for identities, **[B]** for behavioural equations and **[E]** for equilibrium conditions. Technical relations, such as employment given labour productivity, depreciation, or energy use and emissions given their intensities, are classed as behavioural.
+In Sections 2 to 4, each numbered equation is followed by its type: **[I]** for identities, **[B]** for behavioural equations and **[E]** for equilibrium conditions. Technical relations, such as employment given labour productivity, depreciation, or energy use and emissions given their intensities, are classed as behavioural.
 
 **Solving the models.** SFC models are dynamic systems, normally written in discrete time as difference equations (although continuous-time versions also exist). Stocks are the cumulated sum of past flows, and flows depend on past stocks. This makes SFC models similar to [system dynamics](https://en.wikipedia.org/wiki/System_dynamics) models, which track stocks, flows and feedback loops over time, and their results are usually presented as dynamic paths after a shock, compared with a baseline scenario. The simplest models can be solved analytically for their *stationary state*, that is, the position where all stocks and flows are constant. In a growing economy, the corresponding notion is the *steady state*, where all stocks and flows grow at the same rate, so that stock-flow ratios are constant. Since the economies of this repository do not grow, the two notions coincide, and we use the two terms interchangeably. Larger models are solved numerically by computer simulation: within each period, the simultaneous equations are solved by iteration (as in the scripts below), and the model is then moved forward one period at a time. The coefficients can be fine-tuned (chosen to obtain a plausible baseline), calibrated (on observed ratios or a target steady state) or estimated econometrically. We return to the last two options in [Section 6](#6---calibration-and-estimation). Figure 1 shows the main programming languages and software used to simulate SFC models.
 
@@ -316,7 +316,7 @@ $$H_h = H_s$$
 
 This is the redundant equation of Model SBM. It holds because all the other equations, taken together, imply it. It is checked at the end of the code and in panel a) of Figures 4 and 5.
 
-**The steady state.** In the stationary state all stocks are constant, so the government budget must be balanced ($DEF = 0$) and firms only replace depreciated capital ($K = L_d = \kappa \cdot Y$). With a single interest rate $r$, bank profits are zero. Imposing these conditions on equations (2), (10), (22), (23) and (25), we obtain the stationary level of national income:
+**The steady state.** In the stationary state all stocks are constant, so the government budget must be balanced ($DEF = 0$) and firms only replace depreciated capital ($K = L_d = \kappa \cdot Y$). With a single interest rate $r$, bank profits are zero. Imposing these conditions on equations (2), (11)-(12), (22), (23) and (25), we obtain the stationary level of national income:
 
 $$Y^{\ast} = \frac{G + r \cdot (B_h^{\ast} + B_b^{\ast}) - \theta \cdot r \cdot (B_h^{\ast} + M_h^{\ast})}{\theta \cdot \left[ 1 - (r + \delta) \cdot \kappa \right]}$$
 
@@ -324,7 +324,7 @@ Strictly speaking, this is not a closed-form solution, but an implicit one, beca
 
 **Why a fiscal anchor?** In the stationary state, the government budget must be balanced, so that national income must reach the level at which tax revenue covers government spending and the interest paid on public debt. Balancing the budget in this way is a standard device of basic SFC models that are not growth models, such as Models SIM and PC of [Godley and Lavoie (2007)](#references). In growth models, the long-run growth rate is instead driven by autonomous demand growing at a given rate or by the investment behaviour of firms, and the balanced budget is usually replaced by a target ratio of public debt to income. It is important to be clear about what this stationary state is *not*. It is not a supply-side equilibrium, such as a natural level of output or a socially optimal position defined independently of demand, towards which market forces pull the economy. It is the level of income at which aggregate demand, given fiscal policy and the stocks of interest-bearing assets, generates exactly the tax revenue needed to balance the budget. It is therefore defined by aggregate demand, it changes whenever fiscal policy changes, and nothing guarantees that it corresponds to full employment. We keep this device for three reasons. First, it gives all the models in this repository the same, well-defined long-run benchmark, so that each extension can be compared with Model SBM. Second, it keeps the models stationary, so that results can be read as changes in levels rather than in growth rates. Third, it makes the source of the long-run results easy to identify. The price to pay is that many shocks leave national income unchanged in the long run (productivity, technique, foreign income, consumption habits), while shocks that change the stocks of interest-bearing assets change it through interest income (the paradox of thrift, the frictions of the agent-based models). These results should be read as properties of the closure, not as general truths: with a growth closure, the long-run effects of the same shocks would generally differ.
 
-**The model at work.** Figure 2 represents Model SBM as a **system-dynamics diagram**. The five sectors are boxes, and every flow is a pipe along which tokens travel, its thickness proportional to the size of the flow. The six tanks at the bottom are the stocks: on the left, the bills issued by the government ($-B_s$) and the loans taken by firms ($-L_d$), both liabilities, which fill downwards. On the right, the real capital of firms ($K$) and the three assets of households (cash $H_h$, bills $B_h$ and deposits $M_h$), which fill upwards. The government buys goods ($G$) and collects taxes ($T$), and finances its deficit ($DEF$) by issuing bills. Banks grant loans to firms ($\Delta L_d$), which invest ($I$) and pay wages ($WB$) to households. Households consume ($C$) and split their saving between cash, bills and deposits. Interest flows from the government to households, from firms to banks and from banks to households, while the central bank returns its profits to the government. As the economy approaches its steady state, the deficit closes, net investment stops, and the tanks stop moving. At every date, the three household tanks add up to the bills tank plus the capital tank: $H_h + B_h + M_h = B_s + K$.
+**The model at work.** Figure 2 represents Model SBM as a **system-dynamics diagram**. The five sectors are boxes, and every flow is a pipe along which tokens travel, its thickness proportional to the size of the flow. The six tanks at the bottom are the stocks: on the left, the bills issued by the government ($-B_s$) and the loans taken by firms ($-L_d$), both liabilities, which fill downwards. On the right, the real capital of firms ($K$) and the three assets of households (cash $H_h$, bills $B_h$ and deposits $M_h$), which fill upwards. The government buys goods ($G$) and collects taxes ($T$), and finances its deficit ($DEF$) by issuing bills. Banks grant loans to firms ($\Delta L_d$), which invest ($I$) and pay wages and profits ($WB + F_f$) to households. Households consume ($C$) and split their saving between cash, bills and deposits. Interest flows from the government to households, from firms to banks and from banks to households, while the central bank returns its profits to the government. As the economy approaches its steady state, the deficit closes, net investment stops, and the tanks stop moving. At every date, the three household tanks add up to the bills tank plus the capital tank: $H_h + B_h + M_h = B_s + K$.
 
 #### Figure 2. Model SBM as a system-dynamics diagram
 
@@ -378,8 +378,8 @@ The core of the model is the block of equations inside the inner loop:
 
       # A) HOUSEHOLDS ####
       YD[j, i]   = WB[j, i] + F_f[j, i] - TAX[j, i] +
-        rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] + FB[j, i]  # Disposable income (1)
-      TAX[j, i]  = theta * (WB[j, i] + F_f[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] +
+        rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] + F_b[j, i] # Disposable income (1)
+      TAX[j, i]  = theta * (WB[j, i] + F_f[j, i] + F_b[j, i] + rb[j, i - 1] * B_h[j, i - 1] +
         rm[j, i - 1] * M_h[j, i - 1])                                        # Taxes on household income (2)
       V_h[j, i]  = V_h[j, i - 1] + (YD[j, i] - C[j, i])                     # Wealth accumulation (3)
       alpha1[j, i] = alpha10 - alpha11 * rb[j, i - 1]               # Propensity to consume and interest rate (4)
@@ -404,7 +404,7 @@ The core of the model is the block of equations inside the inner loop:
       L_s[j, i]  = L_s[j, i - 1] + (L_d[j, i] - L_d[j, i - 1])              # Loans supplied on demand (19)
       M_s[j, i]  = M_h[j, i]                                                # Deposits supplied on demand (20)
       B_b[j, i]  = M_s[j, i] - L_s[j, i]                                    # Bills held by banks (21)
-      FB[j, i]   = rl[j, i - 1] * L_s[j, i - 1] + rb[j, i - 1] * B_b[j, i - 1] -
+      F_b[j, i]  = rl[j, i - 1] * L_s[j, i - 1] + rb[j, i - 1] * B_b[j, i - 1] -
         rm[j, i - 1] * M_s[j, i - 1]                                         # Bank profits (22)
 
       # D) GOVERNMENT AND CENTRAL BANK ####
@@ -951,17 +951,17 @@ The two closures of Model IO-SBM can be extended to the open economy along the l
 
 **Trade in the IO block.** Exports are allocated to industries by fixed shares, collected in the vector $\boldsymbol{\chi} = [0.2, 0.6, 0.2]$: most exports are manufactured goods. Imports have two components. **Intermediate imports** are inputs bought abroad by domestic industries, described by a matrix of imported-input coefficients $\mathbf{A}_m$, whose element $a^m_{ij}$ is the amount of foreign good $i$ needed to produce one unit of domestic good $j$. **Final imports** are foreign goods bought directly by households, firms and the government. Their import content differs across goods and components of demand: for instance, 40% of the manufactured goods consumed by households are imported, against 5% of services. In `2c_IO_OPENSBM.R`, the block is:
 
-$$\mathbf{d} = \boldsymbol{\beta}_C \cdot C + \boldsymbol{\beta}_I \cdot I + \boldsymbol{\beta}_G \cdot G + \boldsymbol{\chi} \cdot X \quad \text{(21)}$$
+$$\mathbf{d} = \boldsymbol{\beta}_C \cdot C + \boldsymbol{\beta}_I \cdot I + \boldsymbol{\beta}_G \cdot G + \boldsymbol{\chi} \cdot X \quad \text{(21) [B]}$$
 
-$$\mathbf{d}^{pat} = \boldsymbol{\Psi}_C \odot \boldsymbol{\beta}_C \cdot C + \boldsymbol{\Psi}_I \odot \boldsymbol{\beta}_I \cdot I + \boldsymbol{\Psi}_G \odot \boldsymbol{\beta}_G \cdot G \quad \text{(22)}$$
+$$\mathbf{d}^{pat} = \boldsymbol{\Psi}_C \odot \boldsymbol{\beta}_C \cdot C + \boldsymbol{\Psi}_I \odot \boldsymbol{\beta}_I \cdot I + \boldsymbol{\Psi}_G \odot \boldsymbol{\beta}_G \cdot G \quad \text{(22) [B]}$$
 
-$$\mathbf{d}^{dom} = \mathbf{d} - \mathbf{d}^{im} \quad \text{(23)}$$
+$$\mathbf{d}^{dom} = \mathbf{d} - \mathbf{d}^{im} \quad \text{(23) [I]}$$
 
-$$\mathbf{x} = (\mathbf{I} - \mathbf{A})^{-1} \cdot \mathbf{d}^{dom} \quad \text{(24)}$$
+$$\mathbf{x} = (\mathbf{I} - \mathbf{A})^{-1} \cdot \mathbf{d}^{dom} \quad \text{(24) [E]}$$
 
-$$\mathbf{im}^{int} = \mathbf{A}_m \cdot \mathbf{x} \quad \text{(25)}$$
+$$\mathbf{im}^{int} = \mathbf{A}_m \cdot \mathbf{x} \quad \text{(25) [B]}$$
 
-$$\mathbf{d}^{im} = \mathbf{d}^{pat} \cdot \frac{IM - \sum_j im^{int}_j}{\sum_j d^{pat}_j} \quad \text{(26)}$$
+$$\mathbf{d}^{im} = \mathbf{d}^{pat} \cdot \frac{IM - \sum_j im^{int}_j}{\sum_j d^{pat}_j} \quad \text{(26) [I]}$$
 
 where $\odot$ denotes the element-by-element (Hadamard) product. Final demand now includes exports (21). The vectors $\boldsymbol{\Psi}_C$, $\boldsymbol{\Psi}_I$ and $\boldsymbol{\Psi}_G$ contain the import contents of each component of demand, which define the *pattern* of final imports across goods (22). Only the part of final demand that is met by domestic production enters the Leontief system (23)-(24), and domestic production in turn requires intermediate imports (25). Total imports are still determined by the aggregate import equation of Model OPENSBM-FLEX, with a lower bound: they cannot fall below intermediate imports, so that final imports are never negative. Final imports are therefore obtained as a residual, the difference between total imports and intermediate imports, and are allocated across goods according to the import pattern (26). In other words, the macroeconomic block determines *how much* is imported, while the IO block determines *what* is imported and *which* industries lose domestic demand to foreign producers.
 
@@ -1120,23 +1120,23 @@ The climate block only considers energy and emissions. The full ecological block
 
 **Equations.** The material content of output is the sum of the material intensities $\nu_j$ times gross outputs (31). Part of it is covered by recycled matter (33), which is a share $\rho$ of the discarded socio-economic stock (34), while the rest must be extracted (32):
 
-$$XMAT = \sum_j \nu_j \cdot x_j \quad \text{(31)}$$
+$$XMAT = \sum_j \nu_j \cdot x_j \quad \text{(31) [B]}$$
 
-$$MAT = XMAT - REC \quad \text{(32)}$$
+$$MAT = XMAT - REC \quad \text{(32) [I]}$$
 
-$$REC = \rho \cdot DIS \quad \text{(33)}$$
+$$REC = \rho \cdot DIS \quad \text{(33) [B]}$$
 
-$$DIS = \sum_j \nu_j \cdot \zeta_j \cdot DC_{j,-1} \quad \text{(34)}$$
+$$DIS = \sum_j \nu_j \cdot \zeta_j \cdot DC_{j,-1} \quad \text{(34) [B]}$$
 
 A share $\xi_j$ of the consumption goods of each industry is durable, and the stock of durable goods is discarded at the rate $\zeta_j$ (35). The material content of new durable goods (36) adds to the socio-economic stock, from which discarded goods are subtracted (37). Waste is the matter extracted that does not accumulate in the socio-economic stock (38):
 
-$$DC_j = DC_{j,-1} + \xi_j \cdot \beta_{C,j} \cdot C - \zeta_j \cdot DC_{j,-1} \quad \text{(35)}$$
+$$DC_j = DC_{j,-1} + \xi_j \cdot \beta_{C,j} \cdot C - \zeta_j \cdot DC_{j,-1} \quad \text{(35) [I]}$$
 
-$$XDUR = \sum_j \nu_j \cdot \xi_j \cdot \beta_{C,j} \cdot C \quad \text{(36)}$$
+$$XDUR = \sum_j \nu_j \cdot \xi_j \cdot \beta_{C,j} \cdot C \quad \text{(36) [B]}$$
 
-$$KH = KH_{-1} + XDUR - DIS \quad \text{(37)}$$
+$$KH = KH_{-1} + XDUR - DIS \quad \text{(37) [I]}$$
 
-$$WA = MAT - \Delta KH \quad \text{(38)}$$
+$$WA = MAT - \Delta KH \quad \text{(38) [I]}$$
 
 Finally, resources are converted into reserves at the rates $\sigma_m$ and $\sigma_e$, and reserves are depleted by the extraction of matter and the use of non-renewable energy (39)-(44). The carbon mass of non-renewable energy and the mass of oxygen used in combustion close the material balance (45)-(46):
 

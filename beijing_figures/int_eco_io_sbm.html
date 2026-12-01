@@ -325,7 +325,7 @@ function simulate(p) {
   const arr = () => Array.from({ length: nPeriods + 1 }, () => [0, 0, 0]);
   const YD = fill(0), TAX = fill(0), V_h = fill(0), alpha1 = fill(0), C = fill(0), H_h = fill(0), B_h = fill(0), M_h = fill(0);
   const Y = fill(0), WB = fill(0), N = fill(0), F_f = fill(0), KT = fill(0), DA = fill(0), AF = fill(0), I = fill(0), K = fill(0), L_d = fill(0);
-  const L_s = fill(0), M_s = fill(0), B_b = fill(0), FB = fill(0);
+  const L_s = fill(0), M_s = fill(0), B_b = fill(0), F_b = fill(0);
   const F_cb = fill(0), DEF = fill(0), B_s = fill(0), B_cb = fill(0), H_s = fill(0), G = fill(0);
   const d = arr(), x = arr(), Nz = arr();
   const EN = fill(0), REN = fill(0), NEN = fill(0), beta_e = fill(beta_e0), EMIS = fill(0), CO2c = fill(0), TEMP = fill(temp0), omega = fill(1);
@@ -343,8 +343,8 @@ function simulate(p) {
     const eta_en = ECO ? [par.eta, par.eta, par.eta].map((v, k) => v + [0.12, 0.15, 0.18][k] - 0.15) : null;
     for (let iter = 1; iter <= nIterations; iter++) {
       // A) HOUSEHOLDS
-      YD[i] = WB[i] + F_f[i] - TAX[i] + rb[i - 1] * B_h[i - 1] + rm[i - 1] * M_h[i - 1] + FB[i];   // (1)
-      TAX[i] = theta * (WB[i] + F_f[i] + FB[i] + rb[i - 1] * B_h[i - 1] + rm[i - 1] * M_h[i - 1]); // (2)
+      YD[i] = WB[i] + F_f[i] - TAX[i] + rb[i - 1] * B_h[i - 1] + rm[i - 1] * M_h[i - 1] + F_b[i];  // (1)
+      TAX[i] = theta * (WB[i] + F_f[i] + F_b[i] + rb[i - 1] * B_h[i - 1] + rm[i - 1] * M_h[i - 1]); // (2)
       V_h[i] = V_h[i - 1] + (YD[i] - C[i]);                                               // (3)
       alpha1[i] = alpha10 - alpha11 * rb[i - 1];                                           // (4)
       C[i] = alpha1[i] * YD[i] + alpha2 * V_h[i - 1];                                      // (5)
@@ -381,7 +381,7 @@ function simulate(p) {
       L_s[i] = L_s[i - 1] + (L_d[i] - L_d[i - 1]);
       M_s[i] = M_h[i];
       B_b[i] = M_s[i] - L_s[i];
-      FB[i] = rl[i - 1] * L_s[i - 1] + rb[i - 1] * B_b[i - 1] - rm[i - 1] * M_s[i - 1];
+      F_b[i] = rl[i - 1] * L_s[i - 1] + rb[i - 1] * B_b[i - 1] - rm[i - 1] * M_s[i - 1];
       // D) GOVERNMENT AND CENTRAL BANK
       F_cb[i] = rb[i - 1] * B_cb[i - 1];
       G[i] = par.G - q * (rb[i - 1] - rbar) * B_s[i - 1];

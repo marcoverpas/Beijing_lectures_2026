@@ -160,7 +160,7 @@ for (mc in 1:MC) {
     F_f = Y - WB - rl * Llag - DA                       # Macro: firms' profits = residual, all distributed
     K   = K + Is - DA                                   # Macro: capital accumulation
     L   = L + Is - DA                                   # Macro: loans fund net investment  
-    FB  = rl * Llag + rb * B_blag - rm * sum(m)         # Macro: bank profits (m still lagged here)
+    F_b = rl * Llag + rb * B_blag - rm * sum(m)         # Macro: bank profits (m still lagged here)
 
     ## TICK 6: incomes, taxes, wealth ####
     wage = rep(0, nHouseholds)
@@ -169,7 +169,7 @@ for (mc in 1:MC) {
     if (N >= 1) prof[order_j[1:N]] = F_f / N            # Micro: profits, shared equally among the employed
     xrlag  = xr
     intinc = rb * b + rm * m + rw * bf * xr             # Micro: interest on last period's assets (xr not yet updated)
-    income = wage + prof + FB / nHouseholds + intinc    # Micro: total income
+    income = wage + prof + F_b / nHouseholds + intinc   # Micro: total income
     tax    = theta * income                             # Micro: taxes
     yd     = income - tax                               # Micro: disposable income (also used NEXT period)
     v      = v + yd - c                                 # Micro: wealth accumulation (before capital gains)

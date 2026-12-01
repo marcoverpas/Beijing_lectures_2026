@@ -122,7 +122,7 @@ TEMP  <- matrix(temp0, nScenarios, nPeriods)  # Atmospheric temperature anomaly
 L_s   <- matrix(0, nScenarios, nPeriods)  # Supply of bank loans
 M_s   <- matrix(0, nScenarios, nPeriods)  # Supply of bank deposits
 B_b   <- matrix(0, nScenarios, nPeriods)  # Bills held by banks (if < 0, CB advances)
-FB    <- matrix(0, nScenarios, nPeriods)  # Bank profits (distributed to households)
+F_b   <- matrix(0, nScenarios, nPeriods)  # Bank profits (distributed to households)
 
 # D) Government and central bank
 TAX   <- matrix(0, nScenarios, nPeriods)  # Taxes
@@ -165,9 +165,9 @@ for (j in 1:nScenarios) {
       # A) HOUSEHOLDS ####
       YD[j, i]   = WB[j, i] + F_f[j, i] - TAX[j, i] +
         rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] +
-        rw[j, i - 1] * BF_h[j, i - 1] * xr[j, i] + FB[j, i]                  # Disposable income (1)
+        rw[j, i - 1] * BF_h[j, i - 1] * xr[j, i] + F_b[j, i]                 # Disposable income (1)
       CG[j, i]   = (xr[j, i] - xr[j, i - 1]) * BF_h[j, i - 1]               # Capital gains (2)
-      TAX[j, i]  = theta * (WB[j, i] + F_f[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] +
+      TAX[j, i]  = theta * (WB[j, i] + F_f[j, i] + F_b[j, i] + rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] +
         rw[j, i - 1] * BF_h[j, i - 1] * xr[j, i])                            # Taxes on household income (3)
       V_h[j, i]  = V_h[j, i - 1] + (YD[j, i] - C[j, i]) + CG[j, i]              # Wealth accumulation (4)
       alpha1[j, i] = alpha10 - alpha11 * rb[j, i - 1]               # Propensity to consume and interest rate (5)
@@ -213,7 +213,7 @@ for (j in 1:nScenarios) {
       L_s[j, i]  = L_s[j, i - 1] + (L_d[j, i] - L_d[j, i - 1])              # Loans supplied on demand (37)
       M_s[j, i]  = M_h[j, i]                                                # Deposits supplied on demand (38)
       B_b[j, i]  = M_s[j, i] - L_s[j, i]                                    # Bills held by banks (39)
-      FB[j, i]   = rl[j, i - 1] * L_s[j, i - 1] + rb[j, i - 1] * B_b[j, i - 1] -
+      F_b[j, i]  = rl[j, i - 1] * L_s[j, i - 1] + rb[j, i - 1] * B_b[j, i - 1] -
         rm[j, i - 1] * M_s[j, i - 1]                                         # Bank profits (40)
 
       # D) GOVERNMENT AND CENTRAL BANK ####
