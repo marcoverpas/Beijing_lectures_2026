@@ -303,7 +303,7 @@ W_ = 560; H_ = 300;   // wider panels: three rows of two charts
 // MODEL-START ====================================================================
 // Initial values (periods 1 to 100), as in 1a_SBM.R
 const init = { alpha10: 0.68, alpha11: 4, alpha2: 0.1, theta: 0.2, G: 20, r: 0.02, kappa: 1.5, lambda10: 0.25, q: 1 };
-const lambda11 = 1, lambdac = 0.2, delta = 0.1, gamma = 0.1, pr = 1, wbar = 0.6, rbar = 0.02;
+const lambda11 = 1, lambdac = 0.2, delta = 0.1, gamma = 0.1, pr = 1, w = 0.6, rbar = 0.02;
 
 const nPeriods = 200;     // Number of periods
 const nIterations = 100;  // Iterations to solve the simultaneous equations each period
@@ -335,7 +335,7 @@ function simulate(p) {
       // B) FIRMS
       Y[i] = C[i] + I[i] + G[i];                                                           // (9)
       N[i] = Y[i] / pr;                                                                    // (10)
-      WB[i] = wbar * N[i];                                                                 // (11)
+      WB[i] = w * N[i];                                                                    // (11)
       F_f[i] = Y[i] - WB[i] - AF[i] - rl[i - 1] * L_d[i - 1];                              // (12)
       KT[i] = kappa * Y[i - 1];                                                            // (13)
       DA[i] = delta * K[i - 1];                                                            // (14)

@@ -19,7 +19,7 @@
 #    - goods are served first to foreign buyers (exports), then to the
 #      government, then to firms (investment), then to households,
 #      first-come-first-served;
-#    - each employed household earns the wage rate wbar, and firms' profits
+#    - each employed household earns the wage rate w, and firms' profits
 #      (after wages, interest and depreciation) are split equally among the
 #      employed; bank profits are split equally among households;
 #    - households pay taxes and allocate wealth between cash (for
@@ -55,7 +55,7 @@ delta       <- 0.1         # Depreciation rate
 gamma       <- 0.1         # Speed of adjustment of capital to its target
 kappa       <- 1.5         # Target capital-output ratio
 pr          <- 1           # Labour productivity
-wbar        <- 0.6         # Wage rate
+w           <- 0.6         # Wage rate
 rb          <- 0.02        # Interest rate on bills
 rm          <- 0.02        # Interest rate on deposits
 rl          <- 0.02        # Interest rate on loans
@@ -156,7 +156,7 @@ for (mc in 1:MC) {
 
     ## TICK 5: firms and banks ####
     Llag = L; B_blag = B_b
-    WB  = wbar * N                                      # Macro: wage bill
+    WB  = w * N                                         # Macro: wage bill
     F_f = Y - WB - rl * Llag - DA                       # Macro: firms' profits = residual, all distributed
     K   = K + Is - DA                                   # Macro: capital accumulation
     L   = L + Is - DA                                   # Macro: loans fund net investment  
@@ -165,7 +165,7 @@ for (mc in 1:MC) {
     ## TICK 6: incomes, taxes, wealth ####
     wage = rep(0, nHouseholds)
     prof = rep(0, nHouseholds)
-    if (N >= 1) wage[order_j[1:N]] = wbar               # Micro: wage of the employed
+    if (N >= 1) wage[order_j[1:N]] = w                  # Micro: wage of the employed
     if (N >= 1) prof[order_j[1:N]] = F_f / N            # Micro: profits, shared equally among the employed
     xrlag  = xr
     intinc = rb * b + rm * m + rw * bf * xr             # Micro: interest on last period's assets (xr not yet updated)

@@ -36,7 +36,7 @@ A  <- matrix(c(0.11, 0.12, 0.10,      # Technical coefficients
                0.21, 0.22, 0.20,      # (row: supplying industry; column: using industry)
                0.15, 0.18, 0.10), nrow = nIndustries, byrow = TRUE)
 Leontief <- solve(diag(nIndustries) - A)   # (I - A)^-1, computed once (A is constant)
-wbar        <- 1           # Nominal wage rate (uniform across industries)
+w           <- 1           # Nominal wage rate (uniform across industries)
 mup0        <- c(0.3, 0.4, 0.3)       # Normal mark-ups on intermediate costs by industry
 mup1        <- 0.2         # Sensitivity of mark-ups to the gap between actual and normal output
 phiN        <- 0.1         # Speed of adjustment of normal output to actual output
@@ -143,7 +143,7 @@ for (j in 1:nScenarios) {
       Yr[j, i]   = Cr[j, i] + Ir[j, i] + Gr[j, i]                           # GDP, real (12)
       p_y[j, i]  = ifelse(Yr[j, i] > 0, Y[j, i] / Yr[j, i], 1)              # GDP deflator (13)
       N[j, i]    = sum(Nz[j, i, ])                                          # Employment (14)
-      WB[j, i]   = wbar * N[j, i]                                           # Wage bill (15)
+      WB[j, i]   = w * N[j, i]                                              # Wage bill (15)
       F_f[j, i]  = Y[j, i] - WB[j, i] - AF[j, i] - rl[j, i - 1] * L_d[j, i - 1]  # Firms' profits = residual, all distributed (16)
       KT[j, i]   = sum(kappaj * x[j, i - 1, ])                         # Target capital (17)
       DA[j, i]   = delta * K[j, i - 1]                                      # Depreciation, real (18)
@@ -161,8 +161,8 @@ for (j in 1:nScenarios) {
       # PRICES ####
       xN[j, i, ] = if (i < 3) x[j, i, ] else xN[j, i - 1, ] + phiN * (x[j, i - 1, ] - xN[j, i - 1, ])  # Normal output (27)
       mup[j, i, ] = if (i < 3) mup0 else mup0 + mup1 * (x[j, i - 1, ] / xN[j, i - 1, ] - 1)  # Current mark-ups (28)
-      pS[j, i, ] = as.vector(wbar * lab %*% solve(diag(nIndustries) - A %*% MkN - DK))  # Reproduction prices (29)
-      p[j, i, ]  = as.vector(wbar * lab %*% solve(diag(nIndustries) -
+      pS[j, i, ] = as.vector(w * lab %*% solve(diag(nIndustries) - A %*% MkN - DK))     # Reproduction prices (29)
+      p[j, i, ]  = as.vector(w * lab %*% solve(diag(nIndustries) -
                                A %*% diag(1 + mup[j, i, ]) - DK))   # Current prices (30)
       p_c[j, i]  = sum(p[j, i, ] * betaC)                                   # Consumer price index (31)
       p_i[j, i]  = sum(p[j, i, ] * betaI)                                   # Price of investment goods (32)
@@ -194,6 +194,7 @@ ioGap  <- max(abs(apply(x[, 2:nPeriods, ], c(1, 2), sum) -
 cat(" ******************************")
 cat("\n Industries =", nIndustries)
 cat("\n Max |H_h - H_s| =", sfcGap)
+if (min(F_f[, 2:nPeriods]) < 0) cat("\n Warning: firms' profits are negative in some periods")
 cat("\n Max IO gap =", ioGap)
 cat("\n ******************************")
 cat("\n Values at period", nPeriods, "(baseline | higher G): \n Y =",

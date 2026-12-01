@@ -303,7 +303,7 @@ W_ = 560; H_ = 300;   // wider panels: three rows of two charts
 // Initial values (periods 1 to 100), as in 1c_OPENSBM_FLEX.R
 const init = { alpha10: 0.68, alpha11: 4, alpha2: 0.1, theta: 0.2, G: 20, r: 0.02, q: 1, rw: 0.02, yw: 200, el: 0.8, phixr: 3, lambda20: 0.1 };
 const lambda10 = 0.15, lambda11 = 1, lambda12 = 1, lambda21 = 1, lambda22 = 1, lambdac = 0.2;
-const delta = 0.1, gamma = 0.1, kappa = 1.5, pr = 1, wbar = 0.6, rbar = 0.02;
+const delta = 0.1, gamma = 0.1, kappa = 1.5, pr = 1, w = 0.6, rbar = 0.02;
 const eps0 = Math.log(0.1), eps2 = 1, mu0 = Math.log(0.2), mu2 = 1;
 
 const nPeriods = 200;     // Number of periods
@@ -338,7 +338,7 @@ function simulate(p) {
       // B) FIRMS
       Y[i] = C[i] + I[i] + G[i] + X[i] - IM[i];                                                           // (11)
       N[i] = Y[i] / pr;                                                                                   // (12)
-      WB[i] = wbar * N[i];                                                                                // (13)
+      WB[i] = w * N[i];                                                                                   // (13)
       F_f[i] = Y[i] - WB[i] - AF[i] - rl[i - 1] * L_d[i - 1];                                             // (14)
       KT[i] = kappa * Y[i - 1];                                                                           // (15)
       DA[i] = delta * K[i - 1];                                                                           // (16)

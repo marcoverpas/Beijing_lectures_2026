@@ -29,7 +29,7 @@ delta       <- 0.1         # Depreciation rate
 gamma       <- 0.1         # Speed of adjustment of capital to its target
 kappa       <- 1.5         # Target capital-output ratio
 pr          <- 1           # Labour productivity
-wbar        <- 0.6         # Wage rate
+w           <- 0.6         # Wage rate
 eps0        <- log(0.1)    # Export equation: constant
 eps1        <- 0.8         # Export equation: elasticity to exchange rate
 eps2        <- 1           # Export equation: elasticity to foreign income
@@ -129,7 +129,7 @@ for (j in 1:nScenarios) {
       # B) FIRMS ####
       Y[j, i]    = C[j, i] + I[j, i] + G[j, i] + X[j, i] - IM[j, i]         # GDP (11)
       N[j, i]    = Y[j, i] / pr                                             # Employment (12)
-      WB[j, i]   = wbar * N[j, i]                                           # Wage bill (13)
+      WB[j, i]   = w * N[j, i]                                              # Wage bill (13)
       F_f[j, i]  = Y[j, i] - WB[j, i] - AF[j, i] - rl[j, i - 1] * L_d[j, i - 1]  # Firms' profits = residual, all distributed (14)
       KT[j, i]   = kappa * Y[j, i - 1]                                      # Target capital (15)
       DA[j, i]   = delta * K[j, i - 1]                                      # Depreciation allowances (16)
@@ -170,6 +170,7 @@ for (j in 1:nScenarios) {
 sfcGap <- max(abs(H_h[, 2:nPeriods] - H_s[, 2:nPeriods]))     # Hidden equation: H_h = H_s
 cat(" ******************************")
 cat("\n Max |H_h - H_s| =", sfcGap)
+if (min(F_f[, 2:nPeriods]) < 0) cat("\n Warning: firms' profits are negative in some periods")
 cat("\n ******************************")
 cat("\n Baseline values at period", shockStart - 1, ": \n Y =", round(Y[1, shockStart - 1], 2),
     "\n V_h =", round(V_h[1, shockStart - 1], 2),

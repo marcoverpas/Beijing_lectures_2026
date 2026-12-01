@@ -47,7 +47,7 @@ Am <- matrix(c(0.01, 0.005, 0.005,    # Imported input coefficients
                0.02, 0.03,  0.01,
                0.005, 0.005, 0.01), nrow = nIndustries, byrow = TRUE)
 Leontief <- solve(diag(nIndustries) - A)   # (I - A)^-1, computed once (A is constant)
-wbar        <- 1           # Nominal wage rate (uniform across industries)
+w           <- 1           # Nominal wage rate (uniform across industries)
 mup0        <- c(0.3, 0.4, 0.3)       # Normal mark-ups on intermediate costs by industry
 mup1        <- 0.2         # Sensitivity of mark-ups to the gap between actual and normal output
 phiN        <- 0.1         # Speed of adjustment of normal output to actual output
@@ -189,7 +189,7 @@ for (j in 1:nScenarios) {
       Yr[j, i]   = Cr[j, i] + Ir[j, i] + Gr[j, i] + Xr[j, i] - IMr[j, i]    # GDP, real (14)
       p_y[j, i]  = ifelse(Yr[j, i] > 0, Y[j, i] / Yr[j, i], 1)              # GDP deflator (15)
       N[j, i]    = sum(Nz[j, i, ])                                          # Employment (16)
-      WB[j, i]   = wbar * N[j, i]                                           # Wage bill (17)
+      WB[j, i]   = w * N[j, i]                                              # Wage bill (17)
       F_f[j, i]  = Y[j, i] - WB[j, i] - AF[j, i] - rl[j, i - 1] * L_d[j, i - 1]  # Firms' profits = residual, all distributed (18)
       KT[j, i]   = sum(kappaj * x[j, i - 1, ])                         # Target capital (19)
       DA[j, i]   = delta * K[j, i - 1]                                      # Depreciation, real (20)
@@ -211,9 +211,9 @@ for (j in 1:nScenarios) {
       # PRICES ####
       xN[j, i, ] = if (i < 3) x[j, i, ] else xN[j, i - 1, ] + phiN * (x[j, i - 1, ] - xN[j, i - 1, ])  # Normal output (33)
       mup[j, i, ] = if (i < 3) mup0 else mup0 + mup1 * (x[j, i - 1, ] / xN[j, i - 1, ] - 1)  # Current mark-ups (34)
-      pS[j, i, ] = as.vector((xr[j, i] * t(pf) %*% Am %*% MkN + wbar * lab) %*%
+      pS[j, i, ] = as.vector((xr[j, i] * t(pf) %*% Am %*% MkN + w * lab) %*%
                                solve(diag(nIndustries) - A %*% MkN - DK))         # Reproduction prices (35)
-      p[j, i, ]  = as.vector((xr[j, i] * t(pf) %*% Am %*% diag(1 + mup[j, i, ]) + wbar * lab) %*%
+      p[j, i, ]  = as.vector((xr[j, i] * t(pf) %*% Am %*% diag(1 + mup[j, i, ]) + w * lab) %*%
                                solve(diag(nIndustries) - A %*% diag(1 + mup[j, i, ]) - DK))       # Current prices (36)
       p_c[j, i]  = sum(p[j, i, ] * betaC)                                   # Consumer price index (37)
       p_i[j, i]  = sum(p[j, i, ] * betaI)                                   # Price of investment goods (38)
@@ -260,6 +260,7 @@ sfcGap <- max(abs(H_h[, 2:nPeriods] - H_s[, 2:nPeriods]))     # Hidden equation:
 cat(" ******************************")
 cat("\n Industries =", nIndustries)
 cat("\n Max |H_h - H_s| =", sfcGap)
+if (min(F_f[, 2:nPeriods]) < 0) cat("\n Warning: firms' profits are negative in some periods")
 cat("\n Min final imports by industry =", round(min(d_im[, 3:nPeriods, ]), 3))
 cat("\n ******************************")
 cat("\n Values at period", nPeriods, "(baseline | higher G): \n Y (nominal) =",
@@ -316,10 +317,10 @@ legend("bottomright", c("Exchange rate", "Consumer prices", "Export prices"),
        col = c("black", "brown", "dodgerblue"), lwd = 2, lty = 1:3, bty = "n")
 
 # f) Real wage
-plot(wbar / p_c[2, per], type = "l", col = "coral3", lwd = 2, font.main = 1,
+plot(w / p_c[2, per], type = "l", col = "coral3", lwd = 2, font.main = 1,
      main = "f) Real wage rate", xlab = "period", ylab = "",
-     ylim = range(wbar / p_c[, per]))
-lines(wbar / p_c[1, per], col = "black", lwd = 2, lty = 2)
+     ylim = range(w / p_c[, per]))
+lines(w / p_c[1, per], col = "black", lwd = 2, lty = 2)
 legend("topright", c("Higher G", "Baseline"), col = c("coral3", "black"),
        lwd = 2, lty = c(1, 2), bty = "n")
 

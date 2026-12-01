@@ -24,7 +24,7 @@ delta       <- 0.1         # Depreciation rate
 gamma       <- 0.1         # Speed of adjustment of capital to its target
 kappa       <- 1.5         # Target capital-output ratio
 pr          <- 1           # Labour productivity
-wbar        <- 0.6         # Wage rate
+w           <- 0.6         # Wage rate
 Gbase       <- 20          # Government spending (baseline)
 Gshock      <- 25          # Government spending (scenario 2)
 q           <- 1           # Fiscal rule: share of the extra interest bill offset by lower spending
@@ -101,7 +101,7 @@ for (j in 1:nScenarios) {
       # B) FIRMS ####
       Y[j, i]    = C[j, i] + I[j, i] + G[j, i]                              # GDP (9)
       N[j, i]    = Y[j, i] / pr                                             # Employment (10)
-      WB[j, i]   = wbar * N[j, i]                                           # Wage bill (11)
+      WB[j, i]   = w * N[j, i]                                              # Wage bill (11)
       F_f[j, i]  = Y[j, i] - WB[j, i] - AF[j, i] - rl[j, i - 1] * L_d[j, i - 1]  # Firms' profits = residual, all distributed (12)
       KT[j, i]   = kappa * Y[j, i - 1]                                      # Target capital (13)
       DA[j, i]   = delta * K[j, i - 1]                                      # Depreciation allowances (14)
@@ -132,6 +132,7 @@ for (j in 1:nScenarios) {
 sfcGap <- max(abs(H_h[, 2:nPeriods] - H_s[, 2:nPeriods]))     # Hidden equation: H_h = H_s
 cat(" ******************************")
 cat("\n Max |H_h - H_s| =", sfcGap)
+if (min(F_f[, 2:nPeriods]) < 0) cat("\n Warning: firms' profits are negative in some periods")
 cat("\n ******************************")
 cat("\n Baseline values at period", shockStart - 1, ": \n Y =", round(Y[1, shockStart - 1], 2),
     "\n V_h =", round(V_h[1, shockStart - 1], 2),

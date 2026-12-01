@@ -336,7 +336,7 @@ function simulate(p) {
     r[i] = par.r;
     const rb = r, rm = r, rl = r;
     const pr = [3.5, par.pr2, 2.2];
-    const wbar = 1;
+    const w = 1;
     const betaC = par.sC !== undefined ? [0.15, 0.85 - par.sC, par.sC] : [0.15, 0.35, 0.50];
     const betaG = par.gM !== undefined ? [0.10, par.gM, 0.90 - par.gM] : [0.10, 0.30, 0.60];
     const eta_en = ECO ? [par.eta, par.eta, par.eta].map((v, k) => v + [0.12, 0.15, 0.18][k] - 0.15) : null;
@@ -353,7 +353,7 @@ function simulate(p) {
       // B) FIRMS
       Y[i] = C[i] + I[i] + G[i];                                                           // (9)
       N[i] = Nz[i][0] + Nz[i][1] + Nz[i][2];                                               // (10)
-      WB[i] = wbar * N[i];                                                                 // (11)
+      WB[i] = w * N[i];                                                                    // (11)
       F_f[i] = Y[i] - WB[i] - AF[i] - rl[i - 1] * L_d[i - 1];                              // (12)
       KT[i] = omega[i] * dot(kappaj, x[i - 1]);                                            // (13)
       DA[i] = delta * K[i - 1];                                                            // (14)

@@ -28,7 +28,7 @@ kappaj      <- c(0.8, 1.3, 0.3)       # Target capital-gross output ratios by in
 # Input-output parameters ####
 nIndustries <- 3           # Industries (agriculture, manufacturing, services)
 pr          <- c(3.5, 5, 2.2)         # Labour productivity by industry
-wbar        <- 1                       # Wage rate (uniform across industries)
+w           <- 1                       # Wage rate (uniform across industries)
 betaC       <- c(0.15, 0.35, 0.50)    # Consumption shares by industry
 betaI       <- c(0.20, 0.50, 0.30)    # Investment shares by industry
 betaG       <- c(0.10, 0.30, 0.60)    # Government spending shares by industry
@@ -117,7 +117,7 @@ for (j in 1:nScenarios) {
       # B) FIRMS ####
       Y[j, i]    = C[j, i] + I[j, i] + G[j, i]                              # GDP (9)
       N[j, i]    = sum(Nz[j, i, ])                                          # Employment (10)
-      WB[j, i]   = wbar * N[j, i]                                           # Wage bill (11)
+      WB[j, i]   = w * N[j, i]                                              # Wage bill (11)
       F_f[j, i]  = Y[j, i] - WB[j, i] - AF[j, i] - rl[j, i - 1] * L_d[j, i - 1]  # Firms' profits = residual, all distributed (12)
       KT[j, i]   = sum(kappaj * x[j, i - 1, ])                          # Target capital (13)
       DA[j, i]   = delta * K[j, i - 1]                                      # Depreciation allowances (14)
@@ -157,6 +157,7 @@ ioGap  <- max(abs(apply(x[, 2:nPeriods, ], c(1, 2), sum) -
 cat(" ******************************")
 cat("\n Industries =", nIndustries)
 cat("\n Max |H_h - H_s| =", sfcGap)
+if (min(F_f[, 2:nPeriods]) < 0) cat("\n Warning: firms' profits are negative in some periods")
 cat("\n Max IO gap =", ioGap)
 cat("\n ******************************")
 cat("\n Values at period", nPeriods, "(baseline | higher G): \n Y =",
