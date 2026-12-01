@@ -67,7 +67,7 @@ mu1         <- 0.8         # Import equation: elasticity to exchange rate
 phixr       <- 3           # Speed of exchange-rate adjustment to the current account
 G           <- rep(20, nPeriods)   # Government spending (planned)
 G[shockStart:nPeriods] <- 25       # Higher government spending
-psi         <- 1                   # Fiscal rule: share of the extra interest bill offset by lower spending
+q           <- 1                   # Fiscal rule: share of the extra interest bill offset by lower spending
 rbar        <- 0.02                # Fiscal rule: reference interest rate
 
 # Heterogeneous, time-invariant propensity to consume out of income ####
@@ -78,11 +78,11 @@ alpha10 <- runif(nHouseholds, alpha10m - alpha1d, alpha10m + alpha1d)
 store = list(Y    = matrix(0, nPeriods, MC),   # Output / income (GDP)
              C    = matrix(0, nPeriods, MC),   # Consumption
              I    = matrix(0, nPeriods, MC),   # Investment
-             V    = matrix(0, nPeriods, MC),   # Household wealth
+             V_h    = matrix(0, nPeriods, MC), # Household wealth
              H_h  = matrix(0, nPeriods, MC),   # Cash held by households
              B_h  = matrix(0, nPeriods, MC),   # Bills held by households
              M_h  = matrix(0, nPeriods, MC),   # Deposits held by households
-             PSBR = matrix(0, nPeriods, MC),   # Public sector borrowing requirement
+             D_g = matrix(0, nPeriods, MC),    # Government deficit
              X    = matrix(0, nPeriods, MC),   # Exports
              IM   = matrix(0, nPeriods, MC),   # Imports
              CA   = matrix(0, nPeriods, MC),   # Current account
@@ -127,7 +127,7 @@ for (mc in 1:MC) {
     alpha1 = alpha10 - alpha11 * rb                     # Micro: propensity to consume (falls with the interest rate)
     cd  = pmax(0, pmin(alpha1 * yd + alpha2 * v, v + yd))  # Micro: planned consumption (never negative)
     X   = exp(eps0 + eps1 * log(xr) + eps2 * log(yw))  # Macro: exports (lagged exchange rate)
-    Gpl = G[i] - psi * (rb - rbar) * B_s                # Macro: fiscal rule (B_s is still last period's stock here)
+    Gpl = G[i] - q * (rb - rbar) * B_s                  # Macro: fiscal rule (B_s is still last period's stock here)
     AD  = X + Gpl + Ipl + sum(cd)                       # Macro: planned demand
     mm  = exp(mu0 - mu1 * log(xr))                      # Macro: import propensity (lagged exchange rate)
     IM  = AD * mm / (1 + mm)                            # Macro: imports (= mm * domestic output when no friction)
@@ -185,10 +185,11 @@ for (mc in 1:MC) {
     NETFA = NETFA + CA + sum(cg)                        # Macro: net foreign assets
     B_w   = sum(bf) * xr - NETFA                        # Macro: domestic bills held by RoW
     B_cblag = B_cb
-    B_b  = sum(m) - L                                   # Macro: bills held by banks
+    M_s  = sum(m)                                       # Macro: deposits supplied on demand
+    B_b  = M_s - L                                      # Macro: bills held by banks
     F_cb = rb * B_cb                                    # Macro: central bank profits (on last period's bills)
-    PSBR = Gs + rb * B_s - sum(tax) - F_cb              # Macro: public sector borrowing requirement
-    B_s  = B_s + PSBR                                   # Macro: supply of bills
+    D_g = Gs + rb * B_s - sum(tax) - F_cb               # Macro: government deficit
+    B_s  = B_s + D_g                                    # Macro: supply of bills
     B_cb = B_s - sum(b) - B_b - B_w                     # Macro: central bank residual
     H_s  = H_s + (B_cb - B_cblag)                       # Macro: supply of cash
     sfcGap = max(sfcGap, abs(sum(h) - H_s))             # Hidden equation: H_h = H_s
@@ -196,8 +197,8 @@ for (mc in 1:MC) {
 
     # Store macro values
     store$Y[i, mc] = Y;          store$C[i, mc] = sum(c);   store$I[i, mc] = Is
-    store$V[i, mc] = sum(v);     store$H_h[i, mc] = sum(h); store$B_h[i, mc] = sum(b)
-    store$M_h[i, mc] = sum(m);   store$PSBR[i, mc] = PSBR
+    store$V_h[i, mc] = sum(v);     store$H_h[i, mc] = sum(h); store$B_h[i, mc] = sum(b)
+    store$M_h[i, mc] = sum(m);   store$D_g[i, mc] = D_g
     store$X[i, mc] = Xs;         store$IM[i, mc] = IM;      store$CA[i, mc] = CA
     store$XR[i, mc] = xr;        store$BF_h[i, mc] = sum(bf) * xr
     store$UR[i, mc] = (nHouseholds - N) / nHouseholds
@@ -214,7 +215,7 @@ cat("\n ******************************")
 cat("\n Mean values, periods 81-100 | 181-200: \n Y =", round(mean(meanY[late1]), 2), "|",
     round(mean(meanY[late2]), 2),
     "\n UR =", round(mean(rowMeans(store$UR)[late1]), 3), "|", round(mean(rowMeans(store$UR)[late2]), 3),
-    "\n V =", round(mean(rowMeans(store$V)[late1]), 2), "|", round(mean(rowMeans(store$V)[late2]), 2),
+    "\n V_h =", round(mean(rowMeans(store$V_h)[late1]), 2), "|", round(mean(rowMeans(store$V_h)[late2]), 2),
     "\n Gini (wealth) =", round(mean(rowMeans(store$GINI)[late1]), 3), "|",
     round(mean(rowMeans(store$GINI)[late2]), 3),
     "\n xr =", round(mean(rowMeans(store$XR)[late1]), 3), "|", round(mean(rowMeans(store$XR)[late2]), 3),
@@ -247,9 +248,9 @@ matplot(store$UR, type = "l", lty = 1, col = "grey88", font.main = 1,
 lines(rowMeans(store$UR), lwd = 2, col = "salmon")
 
 # d) Household portfolio (MC mean)
-plot(rowMeans(store$V), type = "l", lwd = 2, col = "black", font.main = 1,
+plot(rowMeans(store$V_h), type = "l", lwd = 2, col = "black", font.main = 1,
      main = "d) Household wealth and portfolio (MC mean)", xlab = "period", ylab = "¥",
-     ylim = range(0, 1.45 * rowMeans(store$V)))
+     ylim = range(0, 1.45 * rowMeans(store$V_h)))
 lines(rowMeans(store$M_h), lwd = 2, col = "steelblue", lty = 2)
 lines(rowMeans(store$B_h), lwd = 2, col = "firebrick", lty = 3)
 lines(rowMeans(store$BF_h), lwd = 2, col = "darkorange", lty = 4)

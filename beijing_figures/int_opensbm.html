@@ -301,7 +301,7 @@ function Panel(container, o) {
 W_ = 560; H_ = 300;   // wider panels: three rows of two charts
 // MODEL-START ====================================================================
 // Initial values (periods 1 to 100), as in 1c_OPENSBM_FLEX.R
-const init = { alpha10: 0.68, alpha11: 4, alpha2: 0.1, theta: 0.2, G: 20, r: 0.02, psi: 1, rw: 0.02, yw: 200, el: 0.8, phixr: 3, lambda20: 0.1 };
+const init = { alpha10: 0.68, alpha11: 4, alpha2: 0.1, theta: 0.2, G: 20, r: 0.02, q: 1, rw: 0.02, yw: 200, el: 0.8, phixr: 3, lambda20: 0.1 };
 const lambda10 = 0.15, lambda11 = 1, lambda12 = 1, lambda21 = 1, lambda22 = 1, lambdac = 0.2;
 const delta = 0.1, gamma = 0.1, kappa = 1.5, pr = 1, rbar = 0.02;
 const eps0 = Math.log(0.1), eps2 = 1, mu0 = Math.log(0.2), mu2 = 1;
@@ -311,30 +311,30 @@ const nIterations = 100;  // Iterations to solve the simultaneous equations each
 
 function simulate(p) {
   const fill = v => new Array(nPeriods + 1).fill(v);
-  const YD = fill(0), CG = fill(0), TAX = fill(0), V = fill(0), alpha1 = fill(0), C = fill(0), H_h = fill(0), B_h = fill(0), BF_h = fill(0), M_h = fill(0);
+  const YD = fill(0), CG = fill(0), TAX = fill(0), V_h = fill(0), alpha1 = fill(0), C = fill(0), H_h = fill(0), B_h = fill(0), BF_h = fill(0), M_h = fill(0);
   const Y = fill(0), WB = fill(0), N = fill(0), w = fill(0), KT = fill(0), DA = fill(0), AF = fill(0), I = fill(0), K = fill(0), L_d = fill(0);
-  const L_s = fill(0), B_b = fill(0), FB = fill(0);
-  const F_cb = fill(0), PSBR = fill(0), B_s = fill(0), B_cb = fill(0), H_s = fill(0), G = fill(0);
+  const L_s = fill(0), M_s = fill(0), B_b = fill(0), FB = fill(0);
+  const F_cb = fill(0), D_g = fill(0), B_s = fill(0), B_cb = fill(0), H_s = fill(0), G = fill(0);
   const X = fill(0), IM = fill(0), TB = fill(0), CA = fill(0), NETFA = fill(0), B_w = fill(0), xr = fill(1);
   const r = fill(init.r), rw = fill(init.rw), yw = fill(init.yw);
 
   for (let i = 2; i <= nPeriods; i++) {
-    const q = (i >= 101) ? p : init;
-    const { alpha10, alpha11, alpha2, theta, psi, lambda20, phixr } = q, eps1 = q.el, mu1 = q.el;
-    r[i] = q.r; rw[i] = q.rw; yw[i] = q.yw;
+    const par = (i >= 101) ? p : init;
+    const { alpha10, alpha11, alpha2, theta, q, lambda20, phixr } = par, eps1 = par.el, mu1 = par.el;
+    r[i] = par.r; rw[i] = par.rw; yw[i] = par.yw;
     const rb = r, rm = r, rl = r;
     for (let iter = 1; iter <= nIterations; iter++) {
       // A) HOUSEHOLDS
       YD[i] = WB[i] - TAX[i] + rb[i - 1] * B_h[i - 1] + rm[i - 1] * M_h[i - 1] + rw[i - 1] * BF_h[i - 1] * xr[i] + FB[i]; // (1)
       CG[i] = (xr[i] - xr[i - 1]) * BF_h[i - 1];                                                          // (2)
       TAX[i] = theta * (WB[i] + FB[i] + rb[i - 1] * B_h[i - 1] + rm[i - 1] * M_h[i - 1] + rw[i - 1] * BF_h[i - 1] * xr[i]); // (3)
-      V[i] = V[i - 1] + (YD[i] - C[i]) + CG[i];                                                           // (4)
+      V_h[i] = V_h[i - 1] + (YD[i] - C[i]) + CG[i];                                                       // (4)
       alpha1[i] = alpha10 - alpha11 * rb[i - 1];                                                          // (5)
-      C[i] = alpha1[i] * YD[i] + alpha2 * V[i - 1];                                                       // (6)
+      C[i] = alpha1[i] * YD[i] + alpha2 * V_h[i - 1];                                                     // (6)
       H_h[i] = lambdac * C[i - 1];                                                                        // (7)
-      B_h[i] = V[i] * (lambda10 + lambda11 * rb[i] - lambda12 * rw[i]);                                   // (8)
-      BF_h[i] = (V[i] / xr[i]) * (lambda20 - lambda21 * rb[i] + lambda22 * rw[i]);                        // (9)
-      M_h[i] = V[i] - H_h[i] - B_h[i] - BF_h[i] * xr[i];                                                  // (10)
+      B_h[i] = V_h[i] * (lambda10 + lambda11 * rb[i] - lambda12 * rw[i]);                                 // (8)
+      BF_h[i] = (V_h[i] / xr[i]) * (lambda20 - lambda21 * rb[i] + lambda22 * rw[i]);                      // (9)
+      M_h[i] = V_h[i] - H_h[i] - B_h[i] - BF_h[i] * xr[i];                                                // (10)
       // B) FIRMS
       Y[i] = C[i] + I[i] + G[i] + X[i] - IM[i];                                                           // (11)
       WB[i] = Y[i] - rl[i - 1] * L_d[i - 1] - AF[i];                                                      // (12)
@@ -348,26 +348,27 @@ function simulate(p) {
       L_d[i] = L_d[i - 1] + I[i] - AF[i];                                                                 // (20)
       // C) BANKS
       L_s[i] = L_s[i - 1] + (L_d[i] - L_d[i - 1]);                                                        // (21)
-      B_b[i] = M_h[i] - L_s[i];                                                                           // (22)
-      FB[i] = rl[i - 1] * L_s[i - 1] + rb[i - 1] * B_b[i - 1] - rm[i - 1] * M_h[i - 1];                   // (23)
+      M_s[i] = M_h[i];                                                                                    // (22)
+      B_b[i] = M_s[i] - L_s[i];                                                                           // (23)
+      FB[i] = rl[i - 1] * L_s[i - 1] + rb[i - 1] * B_b[i - 1] - rm[i - 1] * M_s[i - 1];                   // (24)
       // D) GOVERNMENT AND CENTRAL BANK
-      F_cb[i] = rb[i - 1] * B_cb[i - 1];                                                                  // (24)
-      G[i] = q.G - psi * (rb[i - 1] - rbar) * B_s[i - 1];                                                 // (25)
-      PSBR[i] = G[i] + rb[i - 1] * B_s[i - 1] - TAX[i] - F_cb[i];                                         // (26)
-      B_s[i] = B_s[i - 1] + PSBR[i];                                                                      // (27)
-      B_cb[i] = B_s[i] - B_h[i] - B_b[i] - B_w[i];                                                        // (28)
-      H_s[i] = H_s[i - 1] + (B_cb[i] - B_cb[i - 1]);                                                      // (29)
+      F_cb[i] = rb[i - 1] * B_cb[i - 1];                                                                  // (25)
+      G[i] = par.G - q * (rb[i - 1] - rbar) * B_s[i - 1];                                                 // (26)
+      D_g[i] = G[i] + rb[i - 1] * B_s[i - 1] - TAX[i] - F_cb[i];                                         // (27)
+      B_s[i] = B_s[i - 1] + D_g[i];                                                                      // (28)
+      B_cb[i] = B_s[i] - B_h[i] - B_b[i] - B_w[i];                                                        // (29)
+      H_s[i] = H_s[i - 1] + (B_cb[i] - B_cb[i - 1]);                                                      // (30)
       // E) REST OF THE WORLD
-      X[i] = Math.exp(eps0 + eps1 * Math.log(xr[i - 1]) + eps2 * Math.log(yw[i]));                        // (30)
-      IM[i] = Math.exp(mu0 - mu1 * Math.log(xr[i - 1]) + mu2 * Math.log(Y[i]));                           // (31)
-      TB[i] = X[i] - IM[i];                                                                               // (32)
-      CA[i] = TB[i] + rw[i - 1] * BF_h[i - 1] * xr[i] - rb[i - 1] * B_w[i - 1];                           // (33)
-      NETFA[i] = NETFA[i - 1] + CA[i] + CG[i];                                                            // (34)
-      B_w[i] = BF_h[i] * xr[i] - NETFA[i];                                                                // (35)
-      xr[i] = xr[i - 1] * Math.exp(-phixr * CA[i] / Math.max(Y[i], 1));                                   // (36)
+      X[i] = Math.exp(eps0 + eps1 * Math.log(xr[i - 1]) + eps2 * Math.log(yw[i]));                        // (31)
+      IM[i] = Math.exp(mu0 - mu1 * Math.log(xr[i - 1]) + mu2 * Math.log(Y[i]));                           // (32)
+      TB[i] = X[i] - IM[i];                                                                               // (33)
+      CA[i] = TB[i] + rw[i - 1] * BF_h[i - 1] * xr[i] - rb[i - 1] * B_w[i - 1];                           // (34)
+      NETFA[i] = NETFA[i - 1] + CA[i] + CG[i];                                                            // (35)
+      B_w[i] = BF_h[i] * xr[i] - NETFA[i];                                                                // (36)
+      xr[i] = xr[i - 1] * Math.exp(-phixr * CA[i] / Math.max(Y[i], 1));                                   // (37)
     }
   }
-  return { Y, C, I, X, IM, TB, CA, NETFA, B_w, xr, PSBR, B_s, H_h, H_s, V };
+  return { Y, C, I, X, IM, TB, CA, NETFA, B_w, xr, D_g, B_s, H_h, H_s, V_h };
 }
 // MODEL-END ======================================================================
 
@@ -399,7 +400,7 @@ const SLIDERS = [
   { id: "alpha2", label: "Propensity to consume out of wealth (&alpha;<sub>2</sub>)", min: 0.05, max: 0.3, step: 0.01, value: 0.1, dec: 2 },
   { id: "theta", label: "Tax rate (&theta;)", min: 0.1, max: 0.4, step: 0.01, value: 0.2, dec: 2 },
   { id: "r", label: "Domestic interest rate (r<sub>b</sub> = r<sub>m</sub> = r<sub>l</sub>)", min: 0, max: 0.05, step: 0.005, value: 0.02, dec: 3 },
-  { id: "psi", label: "Fiscal rule: spending cut per unit of extra interest bill (&psi;; active only when r differs from 2%)", min: 0, max: 1, step: 0.05, value: 1, dec: 2 },
+  { id: "q", label: "Fiscal rule: spending cut per unit of extra interest bill (q; active only when r differs from 2%)", min: 0, max: 1, step: 0.05, value: 1, dec: 2 },
   { id: "rw", label: "Foreign interest rate (r<sub>w</sub>)", min: 0, max: 0.05, step: 0.005, value: 0.02, dec: 3 },
   { id: "yw", label: "Foreign income (Y<sub>w</sub>)", min: 150, max: 260, step: 5, value: 200, dec: 0 },
   { id: "lambda20", label: "Autonomous share of foreign bills in wealth (&lambda;<sub>20</sub>)", min: 0, max: 0.2, step: 0.01, value: 0.1, dec: 2 },
@@ -408,7 +409,7 @@ const SLIDERS = [
 ];
 function draw() {
   const p = readControls(SLIDERS);
-  greyOut("psi", Math.abs(p.r - rbar) < 1e-9);   // the fiscal rule reacts only to r - rbar
+  greyOut("q", Math.abs(p.r - rbar) < 1e-9);   // the fiscal rule reacts only to r - rbar
   const b = simulate(init), m = simulate(p);
   const idx = seq(95, nPeriods), sel = (o, k) => idx.map(i => o[k][i]);
   const S = (k, col, extra) => Object.assign({ b: sel(b, k), s: sel(m, k), col }, extra || {});

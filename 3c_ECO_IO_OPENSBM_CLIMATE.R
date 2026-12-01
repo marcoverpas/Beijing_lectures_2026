@@ -62,7 +62,7 @@ tau         <- tcre / ((1 - fnc) * car)  # Warming per Gt of cumulative CO2 emis
 temp0       <- 1.2         # Temperature anomaly at the start of the simulation (C)
 Gbase       <- 20          # Government spending (baseline)
 Gshock      <- 25          # Government spending (scenario 2)
-psi         <- 1           # Fiscal rule: share of the extra interest bill offset by lower spending
+q           <- 1           # Fiscal rule: share of the extra interest bill offset by lower spending
 rbar        <- 0.02        # Fiscal rule: reference interest rate
 eps0        <- log(0.1)    # Export equation: constant
 eps1        <- 0.8         # Export equation: elasticity to exchange rate
@@ -79,7 +79,7 @@ YD    <- matrix(0, nScenarios, nPeriods)  # Disposable income (regular)
 CG    <- matrix(0, nScenarios, nPeriods)  # Capital gains on foreign bills
 C     <- matrix(0, nScenarios, nPeriods)  # Consumption
 alpha1<- matrix(0, nScenarios, nPeriods)  # Propensity to consume out of disposable income
-V     <- matrix(0, nScenarios, nPeriods)  # Net wealth
+V_h   <- matrix(0, nScenarios, nPeriods)  # Household wealth
 H_h   <- matrix(0, nScenarios, nPeriods)  # Cash held by households
 B_h   <- matrix(0, nScenarios, nPeriods)  # Domestic bills held by households
 BF_h  <- matrix(0, nScenarios, nPeriods)  # Foreign bills held by households (foreign currency)
@@ -119,12 +119,13 @@ TEMP  <- matrix(temp0, nScenarios, nPeriods)  # Atmospheric temperature anomaly
 
 # C) Banks
 L_s   <- matrix(0, nScenarios, nPeriods)  # Supply of bank loans
+M_s   <- matrix(0, nScenarios, nPeriods)  # Supply of bank deposits
 B_b   <- matrix(0, nScenarios, nPeriods)  # Bills held by banks (if < 0, CB advances)
 FB    <- matrix(0, nScenarios, nPeriods)  # Bank profits (distributed to households)
 
 # D) Government and central bank
 TAX   <- matrix(0, nScenarios, nPeriods)  # Taxes
-PSBR  <- matrix(0, nScenarios, nPeriods)  # Public sector borrowing requirement
+D_g   <- matrix(0, nScenarios, nPeriods)  # Government deficit
 B_s   <- matrix(0, nScenarios, nPeriods)  # Domestic bills supplied by government
 B_cb  <- matrix(0, nScenarios, nPeriods)  # Domestic bills held by central bank
 F_cb  <- matrix(0, nScenarios, nPeriods)  # Central bank profits
@@ -167,13 +168,13 @@ for (j in 1:nScenarios) {
       CG[j, i]   = (xr[j, i] - xr[j, i - 1]) * BF_h[j, i - 1]               # Capital gains (2)
       TAX[j, i]  = theta * (WB[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] +
         rw[j, i - 1] * BF_h[j, i - 1] * xr[j, i])                            # Taxes on household income (3)
-      V[j, i]    = V[j, i - 1] + (YD[j, i] - C[j, i]) + CG[j, i]                # Wealth accumulation (4)
+      V_h[j, i]  = V_h[j, i - 1] + (YD[j, i] - C[j, i]) + CG[j, i]              # Wealth accumulation (4)
       alpha1[j, i] = alpha10 - alpha11 * rb[j, i - 1]               # Propensity to consume and interest rate (5)
-      C[j, i]    = alpha1[j, i] * YD[j, i] + alpha2 * V[j, i - 1]           # Consumption (6)
+      C[j, i]    = alpha1[j, i] * YD[j, i] + alpha2 * V_h[j, i - 1]         # Consumption (6)
       H_h[j, i]  = lambdac * C[j, i - 1]                                    # Cash for transactions (7)
-      B_h[j, i]  = V[j, i] * (lambda10 + lambda11 * rb[j, i] - lambda12 * rw[j, i])          # Domestic bills (8)
-      BF_h[j, i] = (V[j, i] / xr[j, i]) * (lambda20 - lambda21 * rb[j, i] + lambda22 * rw[j, i]) # Foreign bills (9)
-      M_h[j, i]  = V[j, i] - H_h[j, i] - B_h[j, i] - BF_h[j, i] * xr[j, i]  # Deposits as buffer stock (10)
+      B_h[j, i]  = V_h[j, i] * (lambda10 + lambda11 * rb[j, i] - lambda12 * rw[j, i])        # Domestic bills (8)
+      BF_h[j, i] = (V_h[j, i] / xr[j, i]) * (lambda20 - lambda21 * rb[j, i] + lambda22 * rw[j, i]) # Foreign bills (9)
+      M_h[j, i]  = V_h[j, i] - H_h[j, i] - B_h[j, i] - BF_h[j, i] * xr[j, i]  # Deposits as buffer stock (10)
 
       # B) FIRMS ####
       Y[j, i]    = C[j, i] + I[j, i] + G[j, i] + X[j, i] - IM[j, i]         # GDP (11)
@@ -209,27 +210,29 @@ for (j in 1:nScenarios) {
       
       # C) BANKS ####
       L_s[j, i]  = L_s[j, i - 1] + (L_d[j, i] - L_d[j, i - 1])              # Loans supplied on demand (37)
-      B_b[j, i]  = M_h[j, i] - L_s[j, i]                                    # Bills held by banks (38)
+      M_s[j, i]  = M_h[j, i]                                                # Deposits supplied on demand (38)
+      B_b[j, i]  = M_s[j, i] - L_s[j, i]                                    # Bills held by banks (39)
       FB[j, i]   = rl[j, i - 1] * L_s[j, i - 1] + rb[j, i - 1] * B_b[j, i - 1] -
-        rm[j, i - 1] * M_h[j, i - 1]                                         # Bank profits (39)
+        rm[j, i - 1] * M_s[j, i - 1]                                         # Bank profits (40)
 
       # D) GOVERNMENT AND CENTRAL BANK ####
-      F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (40)
-      G[j, i]    = G0[j, i] - psi * (rb[j, i - 1] - rbar) * B_s[j, i - 1]   # Fiscal rule (41)
-      PSBR[j, i] = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Borrowing requirement (42)
-      B_s[j, i]  = B_s[j, i - 1] + PSBR[j, i]                               # Supply of domestic bills (43)
-      B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i] - B_w[j, i]            # Central bank residual (44)
-      H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (45)
+      F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (41)
+      G[j, i]    = G0[j, i] - q * (rb[j, i - 1] - rbar) * B_s[j, i - 1]     # Fiscal rule (42)
+      D_g[j, i]  = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Government deficit (43)
+      B_s[j, i]  = B_s[j, i - 1] + D_g[j, i]                                # Supply of domestic bills (44)
+      B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i] - B_w[j, i]            # Central bank residual (45)
+      H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (46)
 
       # E) REST OF THE WORLD ####
-      X[j, i]    = exp(eps0 + eps1 * log(xr[j, i - 1]) + eps2 * log(yw[j, i]))  # Exports (46)
-      IM[j, i]   = exp(mu0 - mu1 * log(xr[j, i - 1]) + mu2 * log(Y[j, i]))      # Imports (47)
-      TB[j, i]   = X[j, i] - IM[j, i]                                       # Trade balance (48)
+      X[j, i]    = exp(eps0 + eps1 * log(xr[j, i - 1]) + eps2 * log(yw[j, i]))  # Exports (47)
+      IM[j, i]   = max(exp(mu0 - mu1 * log(xr[j, i - 1]) + mu2 * log(Y[j, i])),
+                       sum(im_int[j, i, ]))                         # Imports, not below intermediate imports (48)
+      TB[j, i]   = X[j, i] - IM[j, i]                                       # Trade balance (49)
       CA[j, i]   = TB[j, i] + rw[j, i - 1] * BF_h[j, i - 1] * xr[j, i] -
-        rb[j, i - 1] * B_w[j, i - 1]                                         # Current account (49)
-      NETFA[j, i]= NETFA[j, i - 1] + CA[j, i] + CG[j, i]                    # Net foreign assets (50)
-      B_w[j, i]  = BF_h[j, i] * xr[j, i] - NETFA[j, i]                      # Domestic bills held by RoW (51)
-      xr[j, i]   = xr[j, i - 1] * exp(-phixr * CA[j, i] / max(Y[j, i], 1))  # Flexible exchange rate (52)
+        rb[j, i - 1] * B_w[j, i - 1]                                         # Current account (50)
+      NETFA[j, i]= NETFA[j, i - 1] + CA[j, i] + CG[j, i]                    # Net foreign assets (51)
+      B_w[j, i]  = BF_h[j, i] * xr[j, i] - NETFA[j, i]                      # Domestic bills held by RoW (52)
+      xr[j, i]   = xr[j, i - 1] * exp(-phixr * CA[j, i] / max(Y[j, i], 1))  # Flexible exchange rate (53)
     }
   }
 }

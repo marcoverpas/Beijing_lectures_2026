@@ -302,7 +302,7 @@ W_ = 560; H_ = 300;   // wider panels: three rows of two charts
 
 // MODEL-START ====================================================================
 // Initial values (periods 1 to 100), as in 1a_SBM.R
-const init = { alpha10: 0.68, alpha11: 4, alpha2: 0.1, theta: 0.2, G: 20, r: 0.02, kappa: 1.5, lambda10: 0.25, psi: 1 };
+const init = { alpha10: 0.68, alpha11: 4, alpha2: 0.1, theta: 0.2, G: 20, r: 0.02, kappa: 1.5, lambda10: 0.25, q: 1 };
 const lambda11 = 1, lambdac = 0.2, delta = 0.1, gamma = 0.1, pr = 1, rbar = 0.02;
 
 const nPeriods = 200;     // Number of periods
@@ -311,27 +311,27 @@ const nIterations = 100;  // Iterations to solve the simultaneous equations each
 // p: new values, applied from period 101 onwards. Arrays are indexed 1..nPeriods (element 0 unused).
 function simulate(p) {
   const fill = v => new Array(nPeriods + 1).fill(v);
-  const YD = fill(0), TAX = fill(0), V = fill(0), alpha1 = fill(0), C = fill(0), H_h = fill(0), B_h = fill(0), M_h = fill(0);
+  const YD = fill(0), TAX = fill(0), V_h = fill(0), alpha1 = fill(0), C = fill(0), H_h = fill(0), B_h = fill(0), M_h = fill(0);
   const Y = fill(0), WB = fill(0), N = fill(0), w = fill(0), KT = fill(0), DA = fill(0), AF = fill(0), I = fill(0), K = fill(0), L_d = fill(0);
-  const L_s = fill(0), B_b = fill(0), FB = fill(0);
-  const F_cb = fill(0), PSBR = fill(0), B_s = fill(0), B_cb = fill(0), H_s = fill(0);
+  const L_s = fill(0), M_s = fill(0), B_b = fill(0), FB = fill(0);
+  const F_cb = fill(0), D_g = fill(0), B_s = fill(0), B_cb = fill(0), H_s = fill(0);
   const G0 = fill(init.G), G = fill(init.G), r = fill(init.r);
 
   for (let i = 2; i <= nPeriods; i++) {
-    const q = (i >= 101) ? p : init;
-    const { alpha10, alpha11, alpha2, theta, kappa, lambda10, psi } = q;
-    G0[i] = q.G; r[i] = q.r;
+    const par = (i >= 101) ? p : init;
+    const { alpha10, alpha11, alpha2, theta, kappa, lambda10, q } = par;
+    G0[i] = par.G; r[i] = par.r;
     const rb = r, rm = r, rl = r;                                  // a single interest rate
     for (let iter = 1; iter <= nIterations; iter++) {
       // A) HOUSEHOLDS
       YD[i] = WB[i] - TAX[i] + rb[i - 1] * B_h[i - 1] + rm[i - 1] * M_h[i - 1] + FB[i];   // (1)
       TAX[i] = theta * (WB[i] + FB[i] + rb[i - 1] * B_h[i - 1] + rm[i - 1] * M_h[i - 1]); // (2)
-      V[i] = V[i - 1] + (YD[i] - C[i]);                                                   // (3)
+      V_h[i] = V_h[i - 1] + (YD[i] - C[i]);                                               // (3)
       alpha1[i] = alpha10 - alpha11 * rb[i - 1];                                           // (4)
-      C[i] = alpha1[i] * YD[i] + alpha2 * V[i - 1];                                        // (5)
+      C[i] = alpha1[i] * YD[i] + alpha2 * V_h[i - 1];                                      // (5)
       H_h[i] = lambdac * C[i - 1];                                                         // (6)
-      B_h[i] = V[i] * (lambda10 + lambda11 * rb[i]);                                       // (7)
-      M_h[i] = V[i] - H_h[i] - B_h[i];                                                     // (8)
+      B_h[i] = V_h[i] * (lambda10 + lambda11 * rb[i]);                                     // (7)
+      M_h[i] = V_h[i] - H_h[i] - B_h[i];                                                   // (8)
       // B) FIRMS
       Y[i] = C[i] + I[i] + G[i];                                                           // (9)
       WB[i] = Y[i] - rl[i - 1] * L_d[i - 1] - AF[i];                                       // (10)
@@ -345,18 +345,19 @@ function simulate(p) {
       L_d[i] = L_d[i - 1] + I[i] - AF[i];                                                  // (18)
       // C) BANKS
       L_s[i] = L_s[i - 1] + (L_d[i] - L_d[i - 1]);                                         // (19)
-      B_b[i] = M_h[i] - L_s[i];                                                            // (20)
-      FB[i] = rl[i - 1] * L_s[i - 1] + rb[i - 1] * B_b[i - 1] - rm[i - 1] * M_h[i - 1];    // (21)
+      M_s[i] = M_h[i];                                                                     // (20)
+      B_b[i] = M_s[i] - L_s[i];                                                            // (21)
+      FB[i] = rl[i - 1] * L_s[i - 1] + rb[i - 1] * B_b[i - 1] - rm[i - 1] * M_s[i - 1];    // (22)
       // D) GOVERNMENT AND CENTRAL BANK
-      F_cb[i] = rb[i - 1] * B_cb[i - 1];                                                   // (22)
-      G[i] = G0[i] - psi * (rb[i - 1] - rbar) * B_s[i - 1];                               // (23)
-      PSBR[i] = G[i] + rb[i - 1] * B_s[i - 1] - TAX[i] - F_cb[i];                          // (24)
-      B_s[i] = B_s[i - 1] + PSBR[i];                                                       // (25)
-      B_cb[i] = B_s[i] - B_h[i] - B_b[i];                                                  // (26)
-      H_s[i] = H_s[i - 1] + (B_cb[i] - B_cb[i - 1]);                                       // (27)
+      F_cb[i] = rb[i - 1] * B_cb[i - 1];                                                   // (23)
+      G[i] = G0[i] - q * (rb[i - 1] - rbar) * B_s[i - 1];                               // (24)
+      D_g[i] = G[i] + rb[i - 1] * B_s[i - 1] - TAX[i] - F_cb[i];                          // (25)
+      B_s[i] = B_s[i - 1] + D_g[i];                                                       // (26)
+      B_cb[i] = B_s[i] - B_h[i] - B_b[i];                                                  // (27)
+      H_s[i] = H_s[i - 1] + (B_cb[i] - B_cb[i - 1]);                                       // (28)
     }
   }
-  return { YD, C, V, H_h, B_h, M_h, Y, I, K, KT, DA, L_d, B_b, PSBR, B_s, H_s };
+  return { YD, C, V_h, H_h, B_h, M_h, Y, I, K, KT, DA, L_d, B_b, D_g, B_s, H_s };
 }
 // MODEL-END ======================================================================
 
@@ -367,7 +368,7 @@ const SLIDERS = [
   { id: "theta", label: "Tax rate (&theta;)", min: 0.1, max: 0.4, step: 0.01, value: 0.2, dec: 2 },
   { id: "G", label: "Government spending, exogenous component (G<sub>0</sub>)", min: 10, max: 40, step: 1, value: 20, dec: 0 },
   { id: "r", label: "Interest rate (r<sub>b</sub> = r<sub>m</sub> = r<sub>l</sub>)", min: 0, max: 0.06, step: 0.005, value: 0.02, dec: 3 },
-  { id: "psi", label: "Fiscal rule: spending cut per unit of extra interest bill (&psi;; active only when r differs from 2%)", min: 0, max: 1, step: 0.05, value: 1, dec: 2 },
+  { id: "q", label: "Fiscal rule: spending cut per unit of extra interest bill (q; active only when r differs from 2%)", min: 0, max: 1, step: 0.05, value: 1, dec: 2 },
   { id: "kappa", label: "Target capital-output ratio (&kappa;)", min: 1, max: 2, step: 0.05, value: 1.5, dec: 2 },
   { id: "lambda10", label: "Autonomous share of bills in wealth (&lambda;<sub>10</sub>)", min: 0.05, max: 0.5, step: 0.01, value: 0.25, dec: 2 },
 ];
@@ -382,15 +383,15 @@ function pad_ylim(arrs, abs_min = 0, min_frac = 0.08, pad_frac = 0.25) {
 
 function draw() {
   const p = readControls(SLIDERS);
-  greyOut("psi", Math.abs(p.r - rbar) < 1e-9);   // the fiscal rule reacts only to r - rbar
+  greyOut("q", Math.abs(p.r - rbar) < 1e-9);   // the fiscal rule reacts only to r - rbar
   const m = simulate(p);
   const idx = seq(99, nPeriods), sel = a => idx.map(i => a[i]);
   const xlim = [idx[0], nPeriods];   // periods on the horizontal axis
   const box = document.getElementById("charts");
   box.innerHTML = "";
   const P = (title, ylim) => Panel(box, { title, xlim, ylim });
-  const [Y, YD, C, I, DA, K, B_s, H_h, B_h, M_h, V] = ["Y", "YD", "C", "I", "DA", "K", "B_s", "H_h", "B_h", "M_h", "V"].map(k => sel(m[k]));
-  const GB = idx.map(i => -m.PSBR[i]);
+  const [Y, YD, C, I, DA, K, B_s, H_h, B_h, M_h, V_h] = ["Y", "YD", "C", "I", "DA", "K", "B_s", "H_h", "B_h", "M_h", "V_h"].map(k => sel(m[k]));
+  const GB = idx.map(i => -m.D_g[i]);
   const chk = idx.map(i => m.H_h[i] - m.H_s[i]);
 
   // a) Consistency check: H_h - H_s should hug zero
@@ -405,7 +406,7 @@ function draw() {
     .legend([{ text: "Disposable income", col: "#DF536B", lwd: 2 }, { text: "Consumption", col: "#9B30FF", lwd: 2 }], "bottomright");
 
   // d) Government balance
-  P("Government balance (-PSBR, ¥)", pad_ylim([GB], 1)).line(idx, GB, { col: "#B22222", lwd: 2 }).hline(0, { col: "#000000", lty: 3 });
+  P("Government balance (-D_g, ¥)", pad_ylim([GB], 1)).line(idx, GB, { col: "#B22222", lwd: 2 }).hline(0, { col: "#000000", lty: 3 });
 
   // e) Public debt and capital stock
   P("Public debt and capital stock (¥)", pad_ylim([B_s, K], 5))
@@ -413,10 +414,10 @@ function draw() {
     .legend([{ text: "Public debt (B_s)", col: "#B22222", lwd: 2 }, { text: "Capital (K)", col: "#CD6600", lwd: 2, lty: 2 }], "bottomright");
 
   // f) Household portfolio
-  P("Household wealth and portfolio (¥)", pad_ylim([V, M_h, B_h, H_h], 5))
-    .line(idx, V, { col: "#000000", lwd: 2 }).line(idx, M_h, { col: "#4682B4", lwd: 2, lty: 2 })
+  P("Household wealth and portfolio (¥)", pad_ylim([V_h, M_h, B_h, H_h], 5))
+    .line(idx, V_h, { col: "#000000", lwd: 2 }).line(idx, M_h, { col: "#4682B4", lwd: 2, lty: 2 })
     .line(idx, B_h, { col: "#B8860B", lwd: 2, lty: 3 }).line(idx, H_h, { col: "#2E8B57", lwd: 2, lty: 4 })
-    .legend([{ text: "Wealth (V)", col: "#000000", lwd: 2 }, { text: "Deposits (M_h)", col: "#4682B4", lwd: 2, lty: 2 },
+    .legend([{ text: "Wealth (V_h)", col: "#000000", lwd: 2 }, { text: "Deposits (M_h)", col: "#4682B4", lwd: 2, lty: 2 },
              { text: "Bills (B_h)", col: "#B8860B", lwd: 2, lty: 3 }, { text: "Cash (H_h)", col: "#2E8B57", lwd: 2, lty: 4 }], "bottomright");
 }
 

@@ -41,10 +41,11 @@ mup0        <- c(0.3, 0.4, 0.3)       # Normal mark-ups on intermediate costs by
 mup1        <- 0.2         # Sensitivity of mark-ups to the gap between actual and normal output
 phiN        <- 0.1         # Speed of adjustment of normal output to actual output
 lab         <- 1 / pr                 # Labour coefficients by industry
-MkN         <- diag((1 + kappaj * delta) * (1 + mup0))  # Normal mark-up factors (incl. capital-cost component)
+MkN         <- diag(1 + mup0)       # Normal mark-up factors
+DK          <- delta * outer(betaI, kappaj)  # Depreciation per unit of output, valued at the price of investment goods
 Gbase       <- 20          # Real government spending (baseline)
 Gshock      <- 25          # Real government spending (scenario 2)
-psi         <- 1           # Fiscal rule: share of the extra interest bill offset by lower spending
+q           <- 1           # Fiscal rule: share of the extra interest bill offset by lower spending
 rbar        <- 0.02        # Fiscal rule: reference interest rate
 
 # Create the variables as matrices [scenario, period], all starting at zero ####
@@ -54,7 +55,7 @@ YD    <- matrix(0, nScenarios, nPeriods)  # Disposable income
 C     <- matrix(0, nScenarios, nPeriods)  # Consumption (nominal)
 alpha1<- matrix(0, nScenarios, nPeriods)  # Propensity to consume out of disposable income
 Cr    <- matrix(0, nScenarios, nPeriods)  # Consumption (real)
-V     <- matrix(0, nScenarios, nPeriods)  # Net wealth
+V_h   <- matrix(0, nScenarios, nPeriods)  # Household wealth
 H_h   <- matrix(0, nScenarios, nPeriods)  # Cash held by households
 B_h   <- matrix(0, nScenarios, nPeriods)  # Bills held by households
 M_h   <- matrix(0, nScenarios, nPeriods)  # Bank deposits held by households
@@ -90,12 +91,13 @@ p_y   <- matrix(1, nScenarios, nPeriods)  # GDP deflator
 
 # C) Banks
 L_s   <- matrix(0, nScenarios, nPeriods)  # Supply of bank loans
+M_s   <- matrix(0, nScenarios, nPeriods)  # Supply of bank deposits
 B_b   <- matrix(0, nScenarios, nPeriods)  # Bills held by banks (if < 0, CB advances)
 FB    <- matrix(0, nScenarios, nPeriods)  # Bank profits (distributed to households)
 
 # D) Government and central bank
 TAX   <- matrix(0, nScenarios, nPeriods)  # Taxes
-PSBR  <- matrix(0, nScenarios, nPeriods)  # Public sector borrowing requirement
+D_g   <- matrix(0, nScenarios, nPeriods)  # Government deficit
 B_s   <- matrix(0, nScenarios, nPeriods)  # Bills supplied by government
 B_cb  <- matrix(0, nScenarios, nPeriods)  # Bills held by central bank
 F_cb  <- matrix(0, nScenarios, nPeriods)  # Central bank profits
@@ -126,14 +128,14 @@ for (j in 1:nScenarios) {
         rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] + FB[j, i]  # Disposable income (1)
       TAX[j, i]  = theta * (WB[j, i] + FD[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] +
         rm[j, i - 1] * M_h[j, i - 1])                                        # Taxes on household income (2)
-      V[j, i]    = V[j, i - 1] + (YD[j, i] - C[j, i])                       # Wealth accumulation (3)
+      V_h[j, i]  = V_h[j, i - 1] + (YD[j, i] - C[j, i])                     # Wealth accumulation (3)
       alpha1[j, i] = alpha10 - alpha11 * rb[j, i - 1]               # Propensity to consume and interest rate (4)
       Cr[j, i]   = alpha1[j, i] * YD[j, i] / p_c[j, i] +
-        alpha2 * V[j, i - 1] / p_c[j, i]                                   # Consumption, real (5)
+        alpha2 * V_h[j, i - 1] / p_c[j, i]                                 # Consumption, real (5)
       C[j, i]    = p_c[j, i] * Cr[j, i]                                     # Consumption, nominal (6)
       H_h[j, i]  = lambdac * C[j, i - 1]                                    # Cash for transactions (7)
-      B_h[j, i]  = V[j, i] * (lambda10 + lambda11 * rb[j, i])               # Demand for bills (8)
-      M_h[j, i]  = V[j, i] - H_h[j, i] - B_h[j, i]                          # Deposits as buffer stock (9)
+      B_h[j, i]  = V_h[j, i] * (lambda10 + lambda11 * rb[j, i])             # Demand for bills (8)
+      M_h[j, i]  = V_h[j, i] - H_h[j, i] - B_h[j, i]                        # Deposits as buffer stock (9)
 
       # B) FIRMS ####
       G[j, i]    = p_g[j, i] * Gr[j, i]                                     # Government spending, nominal (10)
@@ -159,26 +161,27 @@ for (j in 1:nScenarios) {
       # PRICES ####
       xN[j, i, ] = if (i < 3) x[j, i, ] else xN[j, i - 1, ] + phiN * (x[j, i - 1, ] - xN[j, i - 1, ])  # Normal output (27)
       mup[j, i, ] = if (i < 3) mup0 else mup0 + mup1 * (x[j, i - 1, ] / xN[j, i - 1, ] - 1)  # Current mark-ups (28)
-      pS[j, i, ] = as.vector(wbar * lab %*% solve(diag(nIndustries) - A %*% MkN))  # Reproduction prices (29)
+      pS[j, i, ] = as.vector(wbar * lab %*% solve(diag(nIndustries) - A %*% MkN - DK))  # Reproduction prices (29)
       p[j, i, ]  = as.vector(wbar * lab %*% solve(diag(nIndustries) -
-                               A %*% diag((1 + kappaj * delta) * (1 + mup[j, i, ]))))  # Current prices (30)
+                               A %*% diag(1 + mup[j, i, ]) - DK))   # Current prices (30)
       p_c[j, i]  = sum(p[j, i, ] * betaC)                                   # Consumer price index (31)
       p_i[j, i]  = sum(p[j, i, ] * betaI)                                   # Price of investment goods (32)
       p_g[j, i]  = sum(p[j, i, ] * betaG)                                   # Price of government purchases (33)
       
       # C) BANKS ####
       L_s[j, i]  = L_s[j, i - 1] + (L_d[j, i] - L_d[j, i - 1])              # Loans supplied on demand (34)
-      B_b[j, i]  = M_h[j, i] - L_s[j, i]                                    # Bills held by banks (35)
+      M_s[j, i]  = M_h[j, i]                                                # Deposits supplied on demand (35)
+      B_b[j, i]  = M_s[j, i] - L_s[j, i]                                    # Bills held by banks (36)
       FB[j, i]   = rl[j, i - 1] * L_s[j, i - 1] + rb[j, i - 1] * B_b[j, i - 1] -
-        rm[j, i - 1] * M_h[j, i - 1]                                         # Bank profits (36)
+        rm[j, i - 1] * M_s[j, i - 1]                                         # Bank profits (37)
 
       # D) GOVERNMENT AND CENTRAL BANK ####
-      F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (37)
-      Gr[j, i]   = Gr0[j, i] - psi * (rb[j, i - 1] - rbar) * B_s[j, i - 1] / p_g[j, i]  # Fiscal rule (real spending) (38)
-      PSBR[j, i] = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Borrowing requirement (39)
-      B_s[j, i]  = B_s[j, i - 1] + PSBR[j, i]                               # Supply of bills (40)
-      B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i]                        # Central bank residual (41)
-      H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (42)
+      F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (38)
+      Gr[j, i]   = Gr0[j, i] - q * (rb[j, i - 1] - rbar) * B_s[j, i - 1] / p_g[j, i]    # Fiscal rule (real spending) (39)
+      D_g[j, i]  = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Government deficit (40)
+      B_s[j, i]  = B_s[j, i - 1] + D_g[j, i]                                # Supply of bills (41)
+      B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i]                        # Central bank residual (42)
+      H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (43)
     }
   }
 }

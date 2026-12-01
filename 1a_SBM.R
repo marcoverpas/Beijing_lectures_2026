@@ -26,7 +26,7 @@ kappa       <- 1.5         # Target capital-output ratio
 pr          <- 1           # Labour productivity
 Gbase       <- 20          # Government spending (baseline)
 Gshock      <- 25          # Government spending (scenario 2)
-psi         <- 1           # Fiscal rule: share of the extra interest bill offset by lower spending
+q           <- 1           # Fiscal rule: share of the extra interest bill offset by lower spending
 rbar        <- 0.02        # Fiscal rule: reference interest rate
 
 # Create the variables as matrices [scenario, period], all starting at zero ####
@@ -35,7 +35,7 @@ rbar        <- 0.02        # Fiscal rule: reference interest rate
 YD    <- matrix(0, nScenarios, nPeriods)  # Disposable income
 C     <- matrix(0, nScenarios, nPeriods)  # Consumption
 alpha1<- matrix(0, nScenarios, nPeriods)  # Propensity to consume out of disposable income
-V     <- matrix(0, nScenarios, nPeriods)  # Net wealth
+V_h   <- matrix(0, nScenarios, nPeriods)  # Household wealth
 H_h   <- matrix(0, nScenarios, nPeriods)  # Cash held by households
 B_h   <- matrix(0, nScenarios, nPeriods)  # Bills held by households
 M_h   <- matrix(0, nScenarios, nPeriods)  # Bank deposits held by households
@@ -54,12 +54,13 @@ L_d   <- matrix(0, nScenarios, nPeriods)  # Demand for bank loans
 
 # C) Banks
 L_s   <- matrix(0, nScenarios, nPeriods)  # Supply of bank loans
+M_s   <- matrix(0, nScenarios, nPeriods)  # Supply of bank deposits
 B_b   <- matrix(0, nScenarios, nPeriods)  # Bills held by banks (if < 0, CB advances)
 FB    <- matrix(0, nScenarios, nPeriods)  # Bank profits (distributed to households)
 
 # D) Government and central bank
 TAX   <- matrix(0, nScenarios, nPeriods)  # Taxes
-PSBR  <- matrix(0, nScenarios, nPeriods)  # Public sector borrowing requirement
+D_g   <- matrix(0, nScenarios, nPeriods)  # Government deficit
 B_s   <- matrix(0, nScenarios, nPeriods)  # Bills supplied by government
 B_cb  <- matrix(0, nScenarios, nPeriods)  # Bills held by central bank
 F_cb  <- matrix(0, nScenarios, nPeriods)  # Central bank profits
@@ -89,12 +90,12 @@ for (j in 1:nScenarios) {
         rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] + FB[j, i]  # Disposable income (1)
       TAX[j, i]  = theta * (WB[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] +
         rm[j, i - 1] * M_h[j, i - 1])                                        # Taxes on household income (2)
-      V[j, i]    = V[j, i - 1] + (YD[j, i] - C[j, i])                       # Wealth accumulation (3)
+      V_h[j, i]  = V_h[j, i - 1] + (YD[j, i] - C[j, i])                     # Wealth accumulation (3)
       alpha1[j, i] = alpha10 - alpha11 * rb[j, i - 1]               # Propensity to consume and interest rate (4)
-      C[j, i]    = alpha1[j, i] * YD[j, i] + alpha2 * V[j, i - 1]           # Consumption (5)
+      C[j, i]    = alpha1[j, i] * YD[j, i] + alpha2 * V_h[j, i - 1]         # Consumption (5)
       H_h[j, i]  = lambdac * C[j, i - 1]                                    # Cash for transactions (6)
-      B_h[j, i]  = V[j, i] * (lambda10 + lambda11 * rb[j, i])               # Demand for bills (7)
-      M_h[j, i]  = V[j, i] - H_h[j, i] - B_h[j, i]                          # Deposits as buffer stock (8)
+      B_h[j, i]  = V_h[j, i] * (lambda10 + lambda11 * rb[j, i])             # Demand for bills (7)
+      M_h[j, i]  = V_h[j, i] - H_h[j, i] - B_h[j, i]                        # Deposits as buffer stock (8)
 
       # B) FIRMS ####
       Y[j, i]    = C[j, i] + I[j, i] + G[j, i]                              # GDP (9)
@@ -110,17 +111,18 @@ for (j in 1:nScenarios) {
 
       # C) BANKS ####
       L_s[j, i]  = L_s[j, i - 1] + (L_d[j, i] - L_d[j, i - 1])              # Loans supplied on demand (19)
-      B_b[j, i]  = M_h[j, i] - L_s[j, i]                                    # Bills held by banks (20)
+      M_s[j, i]  = M_h[j, i]                                                # Deposits supplied on demand (20)
+      B_b[j, i]  = M_s[j, i] - L_s[j, i]                                    # Bills held by banks (21)
       FB[j, i]   = rl[j, i - 1] * L_s[j, i - 1] + rb[j, i - 1] * B_b[j, i - 1] -
-        rm[j, i - 1] * M_h[j, i - 1]                                         # Bank profits (21)
+        rm[j, i - 1] * M_s[j, i - 1]                                         # Bank profits (22)
 
       # D) GOVERNMENT AND CENTRAL BANK ####
-      F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (22)
-      G[j, i]    = G0[j, i] - psi * (rb[j, i - 1] - rbar) * B_s[j, i - 1]   # Fiscal rule (23)
-      PSBR[j, i] = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Borrowing requirement (24)
-      B_s[j, i]  = B_s[j, i - 1] + PSBR[j, i]                               # Supply of bills (25)
-      B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i]                        # Central bank residual (26)
-      H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (27)
+      F_cb[j, i] = rb[j, i - 1] * B_cb[j, i - 1]                            # Central bank profits (23)
+      G[j, i]    = G0[j, i] - q * (rb[j, i - 1] - rbar) * B_s[j, i - 1]     # Fiscal rule (24)
+      D_g[j, i]  = G[j, i] + rb[j, i - 1] * B_s[j, i - 1] - TAX[j, i] - F_cb[j, i] # Government deficit (25)
+      B_s[j, i]  = B_s[j, i - 1] + D_g[j, i]                                # Supply of bills (26)
+      B_cb[j, i] = B_s[j, i] - B_h[j, i] - B_b[j, i]                        # Central bank residual (27)
+      H_s[j, i]  = H_s[j, i - 1] + (B_cb[j, i] - B_cb[j, i - 1])            # Supply of cash (28)
     }
   }
 }
@@ -131,8 +133,8 @@ cat(" ******************************")
 cat("\n Max |H_h - H_s| =", sfcGap)
 cat("\n ******************************")
 cat("\n Baseline values at period", shockStart - 1, ": \n Y =", round(Y[1, shockStart - 1], 2),
-    "\n V =", round(V[1, shockStart - 1], 2),
-    "\n PSBR =", round(PSBR[1, shockStart - 1], 2),
+    "\n V_h =", round(V_h[1, shockStart - 1], 2),
+    "\n D_g =", round(D_g[1, shockStart - 1], 2),
     "\n B_s =", round(B_s[1, shockStart - 1], 2))
 cat("\n ******************************")
 
@@ -171,8 +173,8 @@ legend("right", c("Higher G", "Baseline"), col = c("coral3", "black"),
 # d) Sectoral balances after the fiscal expansion
 NLh <- YD - C                                       # Household net lending (= saving)
 NLf <- -(I - DA)                                    # Firm net lending (= - net investment)
-yr = range(-PSBR[2, 90:nPeriods], NLh[2, 90:nPeriods], NLf[2, 90:nPeriods], 0)
-plot(-PSBR[2, 90:nPeriods], type = "l", col = "purple", lwd = 2, font.main = 1,
+yr = range(-D_g[2, 90:nPeriods], NLh[2, 90:nPeriods], NLf[2, 90:nPeriods], 0)
+plot(-D_g[2, 90:nPeriods], type = "l", col = "purple", lwd = 2, font.main = 1,
      main = "d) Sectoral balances (higher G)", xlab = "period (from 90)", ylab = "",
      ylim = yr)
 lines(NLh[2, 90:nPeriods], col = "aquamarine4", lwd = 2, lty = 2)
@@ -195,8 +197,8 @@ legend("topright", c("Bills supplied", "Households", "Central bank", "Banks"),
        bty = "n", cex = 0.8, ncol = 2)
 
 # f) Household portfolio (baseline)
-yr = range(0, 1.3 * V[1, 2:nPeriods])
-plot(V[1, 2:nPeriods], type = "l", col = "black", lwd = 2, font.main = 1,
+yr = range(0, 1.3 * V_h[1, 2:nPeriods])
+plot(V_h[1, 2:nPeriods], type = "l", col = "black", lwd = 2, font.main = 1,
      main = "f) Household wealth and portfolio (baseline)", xlab = "period", ylab = "", ylim = yr)
 lines(M_h[1, 2:nPeriods], col = "steelblue", lwd = 2, lty = 2)
 lines(B_h[1, 2:nPeriods], col = "firebrick", lwd = 2, lty = 3)

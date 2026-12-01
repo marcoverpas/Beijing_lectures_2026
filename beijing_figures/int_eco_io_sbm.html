@@ -304,7 +304,7 @@ const init = { alpha10: 0.68, alpha2: 0.1, theta: 0.2, G: 20, r: 0.02, pr2: 5, s
 // MODEL-START ====================================================================
 // Initial values (periods 1 to 100), as in 2a_IO_SBM.R (ECO: 3a_ECO_IO_SBM_CLIMATE.R)
 const nPeriods = 200, nIterations = 100, nI = 3;
-const alpha11 = 4, lambda10 = 0.25, lambda11 = 1, lambdac = 0.2, delta = 0.1, gamma = 0.1, psi = 1, rbar = 0.02;
+const alpha11 = 4, lambda10 = 0.25, lambda11 = 1, lambdac = 0.2, delta = 0.1, gamma = 0.1, q = 1, rbar = 0.02;
 const kappaj = [0.8, 1.3, 0.3], betaI = [0.20, 0.50, 0.30];
 const A = [[0.11, 0.12, 0.10], [0.21, 0.22, 0.20], [0.15, 0.18, 0.10]];
 // Leontief inverse (I - A)^-1 of a 3x3 matrix, by the adjugate
@@ -323,33 +323,33 @@ const eps_en = [4, 3, 1.5];
 function simulate(p) {
   const fill = v => new Array(nPeriods + 1).fill(v);
   const arr = () => Array.from({ length: nPeriods + 1 }, () => [0, 0, 0]);
-  const YD = fill(0), TAX = fill(0), V = fill(0), alpha1 = fill(0), C = fill(0), H_h = fill(0), B_h = fill(0), M_h = fill(0);
+  const YD = fill(0), TAX = fill(0), V_h = fill(0), alpha1 = fill(0), C = fill(0), H_h = fill(0), B_h = fill(0), M_h = fill(0);
   const Y = fill(0), WB = fill(0), N = fill(0), w = fill(0), KT = fill(0), DA = fill(0), AF = fill(0), I = fill(0), K = fill(0), L_d = fill(0);
-  const L_s = fill(0), B_b = fill(0), FB = fill(0);
-  const F_cb = fill(0), PSBR = fill(0), B_s = fill(0), B_cb = fill(0), H_s = fill(0), G = fill(0);
+  const L_s = fill(0), M_s = fill(0), B_b = fill(0), FB = fill(0);
+  const F_cb = fill(0), D_g = fill(0), B_s = fill(0), B_cb = fill(0), H_s = fill(0), G = fill(0);
   const d = arr(), x = arr(), Nz = arr();
   const EN = fill(0), REN = fill(0), NEN = fill(0), beta_e = fill(beta_e0), EMIS = fill(0), CO2c = fill(0), TEMP = fill(temp0), omega = fill(1);
   const r = fill(init.r);
 
   for (let i = 2; i <= nPeriods; i++) {
-    const q = (i >= 101) ? p : init;
-    const { alpha10, alpha2, theta } = q;
-    r[i] = q.r;
+    const par = (i >= 101) ? p : init;
+    const { alpha10, alpha2, theta } = par;
+    r[i] = par.r;
     const rb = r, rm = r, rl = r;
-    const pr = [3.5, q.pr2, 2.2];
-    const betaC = q.sC !== undefined ? [0.15, 0.85 - q.sC, q.sC] : [0.15, 0.35, 0.50];
-    const betaG = q.gM !== undefined ? [0.10, q.gM, 0.90 - q.gM] : [0.10, 0.30, 0.60];
-    const eta_en = ECO ? [q.eta, q.eta, q.eta].map((v, k) => v + [0.12, 0.15, 0.18][k] - 0.15) : null;
+    const pr = [3.5, par.pr2, 2.2];
+    const betaC = par.sC !== undefined ? [0.15, 0.85 - par.sC, par.sC] : [0.15, 0.35, 0.50];
+    const betaG = par.gM !== undefined ? [0.10, par.gM, 0.90 - par.gM] : [0.10, 0.30, 0.60];
+    const eta_en = ECO ? [par.eta, par.eta, par.eta].map((v, k) => v + [0.12, 0.15, 0.18][k] - 0.15) : null;
     for (let iter = 1; iter <= nIterations; iter++) {
       // A) HOUSEHOLDS
       YD[i] = WB[i] - TAX[i] + rb[i - 1] * B_h[i - 1] + rm[i - 1] * M_h[i - 1] + FB[i];   // (1)
       TAX[i] = theta * (WB[i] + FB[i] + rb[i - 1] * B_h[i - 1] + rm[i - 1] * M_h[i - 1]); // (2)
-      V[i] = V[i - 1] + (YD[i] - C[i]);                                                   // (3)
+      V_h[i] = V_h[i - 1] + (YD[i] - C[i]);                                               // (3)
       alpha1[i] = alpha10 - alpha11 * rb[i - 1];                                           // (4)
-      C[i] = alpha1[i] * YD[i] + alpha2 * V[i - 1];                                        // (5)
+      C[i] = alpha1[i] * YD[i] + alpha2 * V_h[i - 1];                                      // (5)
       H_h[i] = lambdac * C[i - 1];                                                         // (6)
-      B_h[i] = V[i] * (lambda10 + lambda11 * rb[i]);                                       // (7)
-      M_h[i] = V[i] - H_h[i] - B_h[i];                                                     // (8)
+      B_h[i] = V_h[i] * (lambda10 + lambda11 * rb[i]);                                     // (7)
+      M_h[i] = V_h[i] - H_h[i] - B_h[i];                                                   // (8)
       // B) FIRMS
       Y[i] = C[i] + I[i] + G[i];                                                           // (9)
       WB[i] = Y[i] - rl[i - 1] * L_d[i - 1] - AF[i];                                       // (10)
@@ -370,26 +370,27 @@ function simulate(p) {
         EN[i] = dot(eps_en, x[i]);                                                         // (22)
         REN[i] = x[i].reduce((s, v, k) => s + eps_en[k] * eta_en[k] * v, 0);               // (23)
         NEN[i] = EN[i] - REN[i];                                                           // (24)
-        beta_e[i] = beta_e[i - 1] * (1 - q.gbe);                                           // (25)
+        beta_e[i] = beta_e[i - 1] * (1 - par.gbe);                                           // (25)
         EMIS[i] = beta_e[i] * NEN[i];                                                      // (26)
         CO2c[i] = CO2c[i - 1] + EMIS[i];                                                   // (28)
         TEMP[i] = temp0 + tau * CO2c[i];                                                   // (29)
-        omega[i] = 1 - q.omega1 * (TEMP[i - 1] - temp0);                                   // (30)
+        omega[i] = 1 - par.omega1 * (TEMP[i - 1] - temp0);                                   // (30)
       }
       // C) BANKS
       L_s[i] = L_s[i - 1] + (L_d[i] - L_d[i - 1]);
-      B_b[i] = M_h[i] - L_s[i];
-      FB[i] = rl[i - 1] * L_s[i - 1] + rb[i - 1] * B_b[i - 1] - rm[i - 1] * M_h[i - 1];
+      M_s[i] = M_h[i];
+      B_b[i] = M_s[i] - L_s[i];
+      FB[i] = rl[i - 1] * L_s[i - 1] + rb[i - 1] * B_b[i - 1] - rm[i - 1] * M_s[i - 1];
       // D) GOVERNMENT AND CENTRAL BANK
       F_cb[i] = rb[i - 1] * B_cb[i - 1];
-      G[i] = q.G - psi * (rb[i - 1] - rbar) * B_s[i - 1];
-      PSBR[i] = G[i] + rb[i - 1] * B_s[i - 1] - TAX[i] - F_cb[i];
-      B_s[i] = B_s[i - 1] + PSBR[i];
+      G[i] = par.G - q * (rb[i - 1] - rbar) * B_s[i - 1];
+      D_g[i] = G[i] + rb[i - 1] * B_s[i - 1] - TAX[i] - F_cb[i];
+      B_s[i] = B_s[i - 1] + D_g[i];
       B_cb[i] = B_s[i] - B_h[i] - B_b[i];
       H_s[i] = H_s[i - 1] + (B_cb[i] - B_cb[i - 1]);
     }
   }
-  return { Y, C, I, K, N, w, x, Nz, H_h, H_s, PSBR, EN, REN, NEN, EMIS, TEMP, omega };
+  return { Y, C, I, K, N, w, x, Nz, H_h, H_s, D_g, EN, REN, NEN, EMIS, TEMP, omega };
 }
 // MODEL-END ======================================================================
 
