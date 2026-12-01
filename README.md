@@ -115,6 +115,7 @@ In practice, each model is built around two tables. The **balance-sheet matrix**
 |                    | Households | Firms | Government | Row tot. |
 |:-------------------|:----------:|:-----:|:----------:|:--------:|
 | Money              | $+H_h$     |       | $-H_s$     | 0        |
+| | | | | |
 | Net worth          | $-V_h$     | 0     | $+V_g$     | 0        |
 | **Column tot.**    | 0          | 0     | 0          | 0        |
 
@@ -126,6 +127,7 @@ In practice, each model is built around two tables. The **balance-sheet matrix**
 | Government spending |             | $+G$   | $-G$        | 0        |
 | Income (wages)      | $+Y$        | $-Y$   |             | 0        |
 | Taxes               | $-T$        |        | $+T$        | 0        |
+| | | | | |
 | Change in money     | $-\Delta H_h$ |        | $+\Delta H_s$ | 0        |
 | **Column tot.**     | 0           | 0      | 0           | 0        |
 
@@ -206,6 +208,7 @@ All monetary values are expressed in a notional currency unit, which we denote b
 | Loans               |            | $-L_d$    | $+L_s$    |              |            | 0        |
 | Bills               | $+B_h$     |           | $+B_b$    | $+B_{cb}$    | $-B_s$     | 0        |
 | Fixed capital       |            | $+K$      |           |              |            | $+K$     |
+| | | | | | | |
 | Net worth           | $-V_h$       | 0         | 0         | 0            | $+B_s$     | $-K$     |
 | **Column tot.**     | 0          | 0         | 0         | 0            | 0          | 0        |
 
@@ -227,6 +230,7 @@ The net worth of firms is zero because loans and capital grow in step ($\Delta L
 | Interest on bills     | $+r_{b,-1} \cdot B_{h,-1}$     |                            |                 | $+r_{b,-1} \cdot B_{b,-1}$       | $+r_{b,-1} \cdot B_{cb,-1}$  | $-r_{b,-1} \cdot B_{s,-1}$   | 0        |
 | Bank profits          | $+F_b$                         |                            |                 | $-F_b$                           |                              |                              | 0        |
 | Central bank profits  |                                |                            |                 |                                  | $-F_{cb}$                    | $+F_{cb}$                    | 0        |
+| | | | | | | | |
 | Change in cash        | $-\Delta H_h$                  |                            |                 |                                  | $+\Delta H_s$                |                              | 0        |
 | Change in deposits    | $-\Delta M_h$                  |                            |                 | $+\Delta M_s$                    |                              |                              | 0        |
 | Change in loans       |                                |                            | $+\Delta L_d$   | $-\Delta L_s$                    |                              |                              | 0        |
@@ -484,6 +488,7 @@ The associated accounting matrices are shown in Tables 7 and 8.
 | Domestic bills      | $+B_h$              |           | $+B_b$    | $+B_{cb}$    | $-B_s$     | $+B_w$                 | 0        |
 | Foreign bills       | $+xr \cdot BF_h$    |           |           |              |            | $-xr \cdot BF_h$       | 0        |
 | Fixed capital       |                     | $+K$      |           |              |            |                        | $+K$     |
+| | | | | | | | |
 | Net worth           | $-V_h$                | 0         | 0         | 0            | $+B_s$     | $+NETFA$               | $-K$     |
 | **Column tot.**     | 0                   | 0         | 0         | 0            | 0          | 0                      | 0        |
 
@@ -508,6 +513,7 @@ Compared with Table 5, there is one more asset (foreign bills, converted into do
 | Interest on foreign bills  | $+xr \cdot r_{w,-1} \cdot BF_{h,-1}$        |                            |                 |                                  |                              |                              | $-xr \cdot r_{w,-1} \cdot BF_{h,-1}$        | 0        |
 | Bank profits               | $+F_b$                                      |                            |                 | $-F_b$                           |                              |                              |                                             | 0        |
 | Central bank profits       |                                             |                            |                 |                                  | $-F_{cb}$                    | $+F_{cb}$                    |                                             | 0        |
+| | | | | | | | | |
 | Change in cash             | $-\Delta H_h$                               |                            |                 |                                  | $+\Delta H_s$                |                              |                                             | 0        |
 | Change in deposits         | $-\Delta M_h$                               |                            |                 | $+\Delta M_s$                    |                              |                              |                                             | 0        |
 | Change in loans            |                                             |                            | $+\Delta L_d$   | $-\Delta L_s$                    |                              |                              |                                             | 0        |
@@ -1153,6 +1159,7 @@ $$CEN = \frac{EMIS}{car}, \qquad O2 = EMIS - CEN$$
 | Discarded socio-economic stock               | $-DIS$                        |           |
 | Non-durable goods and intermediate inputs    | $-(XMAT - XDUR)$        |           |
 | Dissipated energy                            |                               | $-EN$     |
+| | | |
 | Change in socio-economic stock               | $-\Delta KH$                 |           |
 | **Total**                                    | 0                             | 0         |
 
