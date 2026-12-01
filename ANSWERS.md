@@ -39,8 +39,8 @@ The answers below are short and refer to the default calibration of the models. 
 ### Box I - Open IO models
 
 1. **Import content.** Gross output and GDP are almost unchanged. Total imports are determined by the aggregate import equation, and final imports are a residual: a higher import content only changes the *composition* of final imports across goods, not their total. A bottom-up treatment, in which total imports are obtained from the import contents, would give a different answer.
-1. **Pass-through.** In Model IO-OPENSBM with fixed prices the currency depreciates by about 15%, with Sraffa-like prices by about 78%. With Sraffa-like prices, the depreciation raises the cost of imported inputs and therefore the price of exports, so that the ratio $p_m / p_x$ rises much less than the exchange rate (by about 52%). A larger nominal depreciation is needed to restore the current account.
-1. **A foreign boom.** The domestic currency appreciates (by about 20%), the consumer price index falls by about 4%, and the real wage rises by about 4%, while the profit share falls slightly. Real GDP rises on impact, but is lower in the long run: with better terms of trade, the economy needs to export fewer goods to pay for its imports. Workers gain from the foreign boom.
+1. **Pass-through.** In Model IO-OPENSBM with fixed prices the currency depreciates by about 15%, with Sraffa-like prices by about 90%. With Sraffa-like prices, the depreciation raises the cost of imported inputs and therefore the price of exports, so that the ratio $p_m / p_x$ rises much less than the exchange rate (by about 53%). A larger nominal depreciation is needed to restore the current account.
+1. **A foreign boom.** The domestic currency appreciates (by about 22%), the consumer price index falls by about 5%, and the real wage rises by about 6%, while the profit share falls slightly. Real GDP rises on impact, but is lower in the long run: with better terms of trade, the economy needs to export fewer goods to pay for its imports. Workers gain from the foreign boom.
 
 ### Box J - Model ECO-IO-SBM (climate block)
 

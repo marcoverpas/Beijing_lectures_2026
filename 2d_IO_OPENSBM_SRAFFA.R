@@ -55,7 +55,6 @@ pf          <- c(1, 1, 1)             # Foreign prices of imported goods (foreig
 lab         <- 1 / pr                 # Labour coefficients by industry
 MkN         <- diag(1 + mup0)       # Normal mark-up factors
 DK          <- delta * outer(betaI, kappaj)  # Depreciation per unit of output, valued at the price of investment goods
-p0 <- as.vector((t(pf) %*% Am %*% MkN + wbar * lab) %*% solve(diag(nIndustries) - A %*% MkN - DK))  # Base-period prices, used to normalise
 eps0        <- log(0.1)    # Export equation: constant
 eps1        <- 0.8         # Export equation: elasticity to relative prices
 eps2        <- 1           # Export equation: elasticity to foreign income
@@ -106,8 +105,8 @@ d_dom <- array(0, dim = c(nScenarios, nPeriods, nIndustries))  # Final demand me
 x     <- array(0, dim = c(nScenarios, nPeriods, nIndustries))  # Gross output
 im_int<- array(0, dim = c(nScenarios, nPeriods, nIndustries))  # Intermediate imports
 Nz    <- array(0, dim = c(nScenarios, nPeriods, nIndustries))  # Employment by industry
-p     <- array(1, dim = c(nScenarios, nPeriods, nIndustries))  # Current unit prices (normalised)
-pS    <- array(1, dim = c(nScenarios, nPeriods, nIndustries))  # Reproduction (Sraffa) prices (normalised)
+p     <- array(1, dim = c(nScenarios, nPeriods, nIndustries))  # Current unit prices
+pS    <- array(1, dim = c(nScenarios, nPeriods, nIndustries))  # Reproduction (Sraffa) prices
 mup   <- array(0, dim = c(nScenarios, nPeriods, nIndustries))  # Current mark-ups
 xN    <- array(0, dim = c(nScenarios, nPeriods, nIndustries))  # Normal (potential) output
 
@@ -206,16 +205,16 @@ for (j in 1:nScenarios) {
       d_dom[j, i, ] = d[j, i, ] - d_im[j, i, ]                              # Domestic final demand (28)
       x[j, i, ]     = Leontief %*% d_dom[j, i, ]                            # Gross output (29)
       im_int[j, i, ] = Am %*% x[j, i, ]                                     # Intermediate imports (30)
-      d_im[j, i, ]  = d_pat[j, i, ] * (IMr[j, i] - sum(im_int[j, i, ])) / sum(d_pat[j, i, ])  # Final imports = residual (31)
+      d_im[j, i, ]  = d_pat[j, i, ] * (IMr[j, i] - sum(im_int[j, i, ])) / sum(d_pat[j, i, ])  # Final imports = residual, valued at domestic prices (31)
       Nz[j, i, ]    = x[j, i, ] * lab                                       # Employment by industry (32)
       
       # PRICES ####
       xN[j, i, ] = if (i < 3) x[j, i, ] else xN[j, i - 1, ] + phiN * (x[j, i - 1, ] - xN[j, i - 1, ])  # Normal output (33)
       mup[j, i, ] = if (i < 3) mup0 else mup0 + mup1 * (x[j, i - 1, ] / xN[j, i - 1, ] - 1)  # Current mark-ups (34)
       pS[j, i, ] = as.vector((xr[j, i] * t(pf) %*% Am %*% MkN + wbar * lab) %*%
-                               solve(diag(nIndustries) - A %*% MkN - DK)) / p0    # Reproduction prices, normalised (35)
+                               solve(diag(nIndustries) - A %*% MkN - DK))         # Reproduction prices (35)
       p[j, i, ]  = as.vector((xr[j, i] * t(pf) %*% Am %*% diag(1 + mup[j, i, ]) + wbar * lab) %*%
-                               solve(diag(nIndustries) - A %*% diag(1 + mup[j, i, ]) - DK)) / p0  # Current prices, normalised (36)
+                               solve(diag(nIndustries) - A %*% diag(1 + mup[j, i, ]) - DK))       # Current prices (36)
       p_c[j, i]  = sum(p[j, i, ] * betaC)                                   # Consumer price index (37)
       p_i[j, i]  = sum(p[j, i, ] * betaI)                                   # Price of investment goods (38)
       p_g[j, i]  = sum(p[j, i, ] * betaG)                                   # Price of government purchases (39)
