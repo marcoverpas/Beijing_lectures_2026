@@ -192,7 +192,7 @@ The key assumptions of Model SBM are:
 1. Five sectors: households, firms (with a current and a capital account), banks, central bank, government
 1. Four financial assets: cash, bank deposits, government bills, bank loans, plus one real asset: fixed capital
 1. Investment driven by a target capital-output ratio and funded by bank loans and amortisation funds
-1. Fixed prices, with firms' and banks' profits are entirely distributed to households
+1. Fixed prices, with firms' and banks' profits entirely distributed to households
 1. A single interest rate (bills, deposits and loans yield the same return), set exogenously by the central bank
 
 All monetary values are expressed in a notional currency unit, which we denote by the symbol ¥. The associated accounting matrices are shown in Tables 5 and 6.
@@ -285,7 +285,7 @@ $$B_b = M_h - L_s \quad \text{(20) [I]}$$
 
 $$F_b = r_{l,-1} \cdot L_{s,-1} + r_{b,-1} \cdot B_{b,-1} - r_{m,-1} \cdot M_{h,-1} \quad \text{(21) [I]}$$
 
-Banks grant all the loans that firms demand (19): this is the *endogenous money* mechanism of Model BMW, in which every new loan creates a deposit of the same amount. In Model BMW, where there are no bills and no central bank, the deposits held by households are therefore necessarily equal to the loans granted by banks. In Model SBM, households decide how many deposits they want to hold, so that deposits and loans need not coincide: banks invest the difference in government bills or, if it is negative, borrow from the central bank (20). This is simply the balance sheet of banks: their assets (loans and bills) are equal to their liabilities (the deposits held by households). Bank profits are distributed to households (21). With a single interest rate, they are zero. Finally, for the government and the central bank:
+Banks grant all the loans that firms demand (19): this is the *endogenous money* mechanism of Model BMW, in which every new loan creates a deposit of the same amount. In Model BMW, where there are no bills and no central bank, the deposits held by households are therefore necessarily equal to the loans granted by banks. In Model SBM, households decide how many deposits they want to hold, so that deposits and loans need not coincide: banks invest the difference in government bills or, if it is negative, borrow from the central bank (20). In the latter case, $B_b$ is negative, and its absolute value measures the **advances** granted by the central bank to banks, which equation (26) records as additional bills held by the central bank. This is simply the balance sheet of banks: their assets (loans and bills) are equal to their liabilities (the deposits held by households). Bank profits are distributed to households (21). With a single interest rate, they are zero. Finally, for the government and the central bank:
 
 $$F_{cb} = r_{b,-1} \cdot B_{cb,-1} \quad \text{(22) [I]}$$
 
@@ -309,7 +309,7 @@ $$H_h = H_s$$
 
 This is the redundant equation of Model SBM. It holds because all the other equations, taken together, imply it. It is checked at the end of the code and in panel a) of Figures 4 and 5.
 
-**The steady state.** In the stationary state all stocks are constant, so the government budget must be balanced ($PSBR = 0$) and firms only replace depreciated capital ($K = L_d = \kappa \cdot Y$). With a single interest rate $r$, bank profits are zero. Imposing these conditions on equations (2), (10) and (24), we obtain the stationary level of national income:
+**The steady state.** In the stationary state all stocks are constant, so the government budget must be balanced ($PSBR = 0$) and firms only replace depreciated capital ($K = L_d = \kappa \cdot Y$). With a single interest rate $r$, bank profits are zero. Imposing these conditions on equations (2), (10), (21), (22) and (24), we obtain the stationary level of national income:
 
 $$Y^{\ast} = \frac{G + r \cdot (B_h^{\ast} + B_b^{\ast}) - \theta \cdot r \cdot (B_h^{\ast} + M_h^{\ast})}{\theta \cdot \left[ 1 - (r + \delta) \cdot \kappa \right]}$$
 
@@ -890,9 +890,9 @@ Second, the distribution of income is now determined by prices. The wage bill is
 
 $$WB = w \cdot N \quad \text{(15) [I]}$$
 
-$$F_f = Y - WB - AF - r_{l,-1} \cdot L_{d,-1} \quad \text{(16) [I]}$$
+$$FD = Y - WB - AF - r_{l,-1} \cdot L_{d,-1} \quad \text{(16) [I]}$$
 
-Third, amortisation funds are set aside at the replacement cost of capital, $AF = p_i \cdot DA$ (19), and the fiscal rule is expressed in real terms (38). The other equations are unchanged: in particular, wealth, income and the portfolio choices of households are still expressed in nominal terms. In the transactions-flow matrix, the only change is a new row recording the distributed profits of firms ($+F_f$ for households, $-F_f$ for the current account of firms).
+Third, amortisation funds are set aside at the replacement cost of capital, $AF = p_i \cdot DA$ (19), and the fiscal rule is expressed in real terms (38). The other equations are unchanged: in particular, wealth, income and the portfolio choices of households are still expressed in nominal terms. In the transactions-flow matrix, the only change is a new row recording the distributed profits of firms ($+FD$ for households, $-FD$ for the current account of firms).
 
 **An experiment: higher government spending.** Real government spending rises from ¥20 to ¥25 at period 101. Figure 11 shows the results. Real GDP follows a path similar to that of the fixed-price closure, rising from about ¥130 to about ¥163 (at constant prices). As output exceeds its normal level, mark-ups rise, and so do prices: the GDP deflator rises by about 2.5% within four periods. Since the nominal wage rate is fixed, the real wage falls by about 2.4%. The rise in prices is temporary: as normal output catches up with actual output, mark-ups return to their normal levels, and prices and the real wage go back to their baseline levels after about 70 periods.
 
@@ -976,7 +976,7 @@ where $p^f_i$ is the price of foreign good $i$ in foreign currency. In compact f
 
 $$\mathbf{p} = \left( xr \cdot \mathbf{p}^f \cdot \mathbf{A}_m \cdot \mathbf{M} + w \cdot \mathbf{l} \right) \cdot (\mathbf{I} - \mathbf{A} \cdot \mathbf{M})^{-1}$$
 
-In the code, prices are then divided by their base-period values, so that they are equal to one when $xr = 1$ and mark-ups are at their normal levels (equations (35)-(36) of `2d_IO_OPENSBM_SRAFFA.R`). A depreciation of the domestic currency raises the cost of imported inputs and, through the mark-ups and the inter-industry linkages, all domestic prices: this is the **exchange-rate pass-through**. Consistently, exports and imports now depend on the ratio between the price of imports, $p_m$, and the price of exports, $p_x$, rather than on the nominal exchange rate alone (equations (52)-(53)).
+In the code, prices are then divided by their base-period values, so that they are equal to one when $xr = 1$ and mark-ups are at their normal levels (equations (35)-(36) of `2d_IO_OPENSBM_SRAFFA.R`). A depreciation of the domestic currency raises the cost of imported inputs and, through the mark-ups and the inter-industry linkages, all domestic prices: this is the **exchange-rate pass-through**. Consistently, exports and imports now depend on relative prices rather than on the nominal exchange rate alone: exports on the ratio between the price of imports, $p_m$, and the price of exports, $p_x$, and imports on the ratio between $p_m$ and the GDP deflator, $p_y$ (equations (51)-(52)).
 
 Figure 13 shows the government-spending experiment in Model IO-OPENSBM with Sraffa-like prices. Because the price-exchange rate loop converges slowly, the model runs for 400 periods, and the shock hits at period 201.
 
