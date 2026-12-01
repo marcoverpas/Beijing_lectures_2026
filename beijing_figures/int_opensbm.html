@@ -303,7 +303,7 @@ W_ = 560; H_ = 300;   // wider panels: three rows of two charts
 // Initial values (periods 1 to 100), as in 1c_OPENSBM_FLEX.R
 const init = { alpha10: 0.68, alpha11: 4, alpha2: 0.1, theta: 0.2, G: 20, r: 0.02, q: 1, rw: 0.02, yw: 200, el: 0.8, phixr: 3, lambda20: 0.1 };
 const lambda10 = 0.15, lambda11 = 1, lambda12 = 1, lambda21 = 1, lambda22 = 1, lambdac = 0.2;
-const delta = 0.1, gamma = 0.1, kappa = 1.5, pr = 1, rbar = 0.02;
+const delta = 0.1, gamma = 0.1, kappa = 1.5, pr = 1, wbar = 0.6, rbar = 0.02;
 const eps0 = Math.log(0.1), eps2 = 1, mu0 = Math.log(0.2), mu2 = 1;
 
 const nPeriods = 200;     // Number of periods
@@ -312,7 +312,7 @@ const nIterations = 100;  // Iterations to solve the simultaneous equations each
 function simulate(p) {
   const fill = v => new Array(nPeriods + 1).fill(v);
   const YD = fill(0), CG = fill(0), TAX = fill(0), V_h = fill(0), alpha1 = fill(0), C = fill(0), H_h = fill(0), B_h = fill(0), BF_h = fill(0), M_h = fill(0);
-  const Y = fill(0), WB = fill(0), N = fill(0), w = fill(0), KT = fill(0), DA = fill(0), AF = fill(0), I = fill(0), K = fill(0), L_d = fill(0);
+  const Y = fill(0), WB = fill(0), N = fill(0), F_f = fill(0), KT = fill(0), DA = fill(0), AF = fill(0), I = fill(0), K = fill(0), L_d = fill(0);
   const L_s = fill(0), M_s = fill(0), B_b = fill(0), FB = fill(0);
   const F_cb = fill(0), DEF = fill(0), B_s = fill(0), B_cb = fill(0), H_s = fill(0), G = fill(0);
   const X = fill(0), IM = fill(0), TB = fill(0), CA = fill(0), NETFA = fill(0), B_w = fill(0), xr = fill(1);
@@ -325,9 +325,9 @@ function simulate(p) {
     const rb = r, rm = r, rl = r;
     for (let iter = 1; iter <= nIterations; iter++) {
       // A) HOUSEHOLDS
-      YD[i] = WB[i] - TAX[i] + rb[i - 1] * B_h[i - 1] + rm[i - 1] * M_h[i - 1] + rw[i - 1] * BF_h[i - 1] * xr[i] + FB[i]; // (1)
+      YD[i] = WB[i] + F_f[i] - TAX[i] + rb[i - 1] * B_h[i - 1] + rm[i - 1] * M_h[i - 1] + rw[i - 1] * BF_h[i - 1] * xr[i] + FB[i]; // (1)
       CG[i] = (xr[i] - xr[i - 1]) * BF_h[i - 1];                                                          // (2)
-      TAX[i] = theta * (WB[i] + FB[i] + rb[i - 1] * B_h[i - 1] + rm[i - 1] * M_h[i - 1] + rw[i - 1] * BF_h[i - 1] * xr[i]); // (3)
+      TAX[i] = theta * (WB[i] + F_f[i] + FB[i] + rb[i - 1] * B_h[i - 1] + rm[i - 1] * M_h[i - 1] + rw[i - 1] * BF_h[i - 1] * xr[i]); // (3)
       V_h[i] = V_h[i - 1] + (YD[i] - C[i]) + CG[i];                                                       // (4)
       alpha1[i] = alpha10 - alpha11 * rb[i - 1];                                                          // (5)
       C[i] = alpha1[i] * YD[i] + alpha2 * V_h[i - 1];                                                     // (6)
@@ -337,9 +337,9 @@ function simulate(p) {
       M_h[i] = V_h[i] - H_h[i] - B_h[i] - BF_h[i] * xr[i];                                                // (10)
       // B) FIRMS
       Y[i] = C[i] + I[i] + G[i] + X[i] - IM[i];                                                           // (11)
-      WB[i] = Y[i] - rl[i - 1] * L_d[i - 1] - AF[i];                                                      // (12)
-      N[i] = Y[i] / pr;                                                                                   // (13)
-      w[i] = N[i] > 0 ? WB[i] / N[i] : 0;                                                                 // (14)
+      N[i] = Y[i] / pr;                                                                                   // (12)
+      WB[i] = wbar * N[i];                                                                                // (13)
+      F_f[i] = Y[i] - WB[i] - AF[i] - rl[i - 1] * L_d[i - 1];                                             // (14)
       KT[i] = kappa * Y[i - 1];                                                                           // (15)
       DA[i] = delta * K[i - 1];                                                                           // (16)
       AF[i] = DA[i];                                                                                      // (17)

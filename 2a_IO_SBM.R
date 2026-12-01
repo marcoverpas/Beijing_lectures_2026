@@ -28,6 +28,7 @@ kappaj      <- c(0.8, 1.3, 0.3)       # Target capital-gross output ratios by in
 # Input-output parameters ####
 nIndustries <- 3           # Industries (agriculture, manufacturing, services)
 pr          <- c(3.5, 5, 2.2)         # Labour productivity by industry
+wbar        <- 1                       # Wage rate (uniform across industries)
 betaC       <- c(0.15, 0.35, 0.50)    # Consumption shares by industry
 betaI       <- c(0.20, 0.50, 0.30)    # Investment shares by industry
 betaG       <- c(0.10, 0.30, 0.60)    # Government spending shares by industry
@@ -55,7 +56,7 @@ M_h   <- matrix(0, nScenarios, nPeriods)  # Bank deposits held by households
 Y     <- matrix(0, nScenarios, nPeriods)  # Output / income (GDP)
 WB    <- matrix(0, nScenarios, nPeriods)  # Wage bill
 N     <- matrix(0, nScenarios, nPeriods)  # Employment
-w     <- matrix(0, nScenarios, nPeriods)  # Wage rate
+F_f   <- matrix(0, nScenarios, nPeriods)  # Firms' profits
 I     <- matrix(0, nScenarios, nPeriods)  # Gross investment
 K     <- matrix(0, nScenarios, nPeriods)  # Capital stock
 KT    <- matrix(0, nScenarios, nPeriods)  # Target capital stock
@@ -102,9 +103,9 @@ for (j in 1:nScenarios) {
     for (iter in 1:100) {
 
       # A) HOUSEHOLDS ####
-      YD[j, i]   = WB[j, i] - TAX[j, i] +
+      YD[j, i]   = WB[j, i] + F_f[j, i] - TAX[j, i] +
         rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] + FB[j, i]  # Disposable income (1)
-      TAX[j, i]  = theta * (WB[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] +
+      TAX[j, i]  = theta * (WB[j, i] + F_f[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] +
         rm[j, i - 1] * M_h[j, i - 1])                                        # Taxes on household income (2)
       V_h[j, i]  = V_h[j, i - 1] + (YD[j, i] - C[j, i])                     # Wealth accumulation (3)
       alpha1[j, i] = alpha10 - alpha11 * rb[j, i - 1]               # Propensity to consume and interest rate (4)
@@ -115,9 +116,9 @@ for (j in 1:nScenarios) {
 
       # B) FIRMS ####
       Y[j, i]    = C[j, i] + I[j, i] + G[j, i]                              # GDP (9)
-      WB[j, i]   = Y[j, i] - rl[j, i - 1] * L_d[j, i - 1] - AF[j, i]        # Wage bill = residual, no retained profits (10)
-      N[j, i]    = sum(Nz[j, i, ])                                          # Employment (11)
-      w[j, i]    = WB[j, i] / N[j, i]                                       # Wage rate (12)
+      N[j, i]    = sum(Nz[j, i, ])                                          # Employment (10)
+      WB[j, i]   = wbar * N[j, i]                                           # Wage bill (11)
+      F_f[j, i]  = Y[j, i] - WB[j, i] - AF[j, i] - rl[j, i - 1] * L_d[j, i - 1]  # Firms' profits = residual, all distributed (12)
       KT[j, i]   = sum(kappaj * x[j, i - 1, ])                          # Target capital (13)
       DA[j, i]   = delta * K[j, i - 1]                                      # Depreciation allowances (14)
       AF[j, i]   = DA[j, i]                                                 # Amortisation funds (15)
@@ -162,7 +163,7 @@ cat("\n Values at period", nPeriods, "(baseline | higher G): \n Y =",
     round(Y[1, nPeriods], 2), "|", round(Y[2, nPeriods], 2),
     "\n x =", round(x[1, nPeriods, ], 2), "|", round(x[2, nPeriods, ], 2),
     "\n N =", round(N[1, nPeriods], 2), "|", round(N[2, nPeriods], 2),
-    "\n w =", round(w[1, nPeriods], 3), "|", round(w[2, nPeriods], 3))
+    "\n F_f =", round(F_f[1, nPeriods], 2), "|", round(F_f[2, nPeriods], 2))
 cat("\n ******************************")
 
 # Plot the results ####

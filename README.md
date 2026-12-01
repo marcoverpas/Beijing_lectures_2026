@@ -168,7 +168,7 @@ Models SIM, PC and BMW are presented in detail, both in their original form and 
 
 **Why a new benchmark model?** Models PC and BMW describe two very different monetary worlds. In Model PC and Model SIM, the only form of money is cash issued by the state (in Model PC, through the central bank), there are no private banks, and there is no investment or fixed capital. In Model BMW, the only form of money is bank deposits created when banks lend to firms, but there is no government and no central bank. Real economies, of course, have both: households hold cash and government bonds as well as bank deposits. Firms borrow from banks to finance production and investment, the government runs deficits financed by issuing bills, and the central bank stands behind both the state and the banking system. Godley and Lavoie's later models, such as Model GROWTH, include all these elements, but they also include many other features (inventories, price setting, equities, inflation, and so on), and they are too large to be used as a starting point for hybrid extensions.
 
-What is missing is the *simplest* model in which state money and bank money coexist. This is what we call **Model SBM** (**S**tate and **B**ank **M**oney): it is obtained by merging PC and BMW, adding only two small behavioural features: a propensity to consume that falls with the interest rate, and a simple fiscal rule. Households receive income and save, and allocate their wealth between cash, government bills and bank deposits. Firms invest to reach a target capital stock, and net investment is funded by borrowing from banks. Banks grant loans on demand, accept deposits and hold government bills (or borrow from the central bank) to balance their books. The government spends, taxes and finances its deficit by issuing bills, part of which are bought by the central bank in exchange for cash. The resulting model has 28 equations, including the equations that define employment and income per worker.
+What is missing is the *simplest* model in which state money and bank money coexist. This is what we call **Model SBM** (**S**tate and **B**ank **M**oney): it is obtained by merging PC and BMW, adding only two small behavioural features: a propensity to consume that falls with the interest rate, and a simple fiscal rule. Households receive income and save, and allocate their wealth between cash, government bills and bank deposits. Firms invest to reach a target capital stock, and net investment is funded by borrowing from banks. Banks grant loans on demand, accept deposits and hold government bills (or borrow from the central bank) to balance their books. The government spends, taxes and finances its deficit by issuing bills, part of which are bought by the central bank in exchange for cash. The resulting model has 28 equations, including the equations that define employment, the wage bill and the profits of firms.
 
 **Why open the economy?** A closed economy is a useful teaching device, but most of the questions that matter for real economies (and for China in particular) involve trade, the exchange rate and international capital flows. Godley and Lavoie do present open-economy models (chapters 6 and 12), but they are two-country models: the world is split into two economies of similar size, each with its own households, firms, government and central bank, and every transaction between them is recorded in full. This structure is rigorous, since it guarantees that the world as a whole is stock-flow consistent, but it makes the models large and hard to use as a starting point. Model OPENFLEX, the flexible exchange rate benchmark of chapter 12, is a case in point. Moreover, most research questions concern a single economy and its relationship with the *rest* of the world, rather than the joint dynamics of two symmetric countries. For this reason, [Carnevali (2022)](#references) developed a much smaller two-country model, which replicates the main results of OPENFLEX with only one-third of its equations. [Zezza (2026)](#references) has then gone one step further: his OPENSIMPLEST model describes a single country, while the rest of the world is a single aggregate sector, modelled explicitly but in the simplest possible way.
 
@@ -194,7 +194,7 @@ The key assumptions of Model SBM are:
 1. Five sectors: households, firms (with a current and a capital account), banks, central bank, government
 1. Four financial assets: cash, bank deposits, government bills, bank loans, plus one real asset: fixed capital
 1. Investment driven by a target capital-output ratio and funded by bank loans and amortisation funds
-1. Fixed prices, with firms' and banks' profits entirely distributed to households
+1. Fixed prices and an exogenous wage rate, with firms' and banks' profits entirely distributed to households
 1. A single interest rate (bills, deposits and loans yield the same return), set exogenously by the central bank
 
 All monetary values are expressed in a notional currency unit, which we denote by the symbol ¥. The associated accounting matrices are shown in Tables 5 and 6.
@@ -228,6 +228,7 @@ The net worth of firms is zero because loans and capital grow in step ($\Delta L
 | Interest on loans     |                                | $-r_{l,-1} \cdot L_{d,-1}$ |                 | $+r_{l,-1} \cdot L_{s,-1}$       |                              |                              | 0        |
 | Interest on deposits  | $+r_{m,-1} \cdot M_{h,-1}$     |                            |                 | $-r_{m,-1} \cdot M_{s,-1}$       |                              |                              | 0        |
 | Interest on bills     | $+r_{b,-1} \cdot B_{h,-1}$     |                            |                 | $+r_{b,-1} \cdot B_{b,-1}$       | $+r_{b,-1} \cdot B_{cb,-1}$  | $-r_{b,-1} \cdot B_{s,-1}$   | 0        |
+| Firms' profits        | $+F_f$                         | $-F_f$                     |                 |                                  |                              |                              | 0        |
 | Bank profits          | $+F_b$                         |                            |                 | $-F_b$                           |                              |                              | 0        |
 | Central bank profits  |                                |                            |                 |                                  | $-F_{cb}$                    | $+F_{cb}$                    | 0        |
 | | | | | | | | |
@@ -239,9 +240,9 @@ The net worth of firms is zero because loans and capital grow in step ($\Delta L
 
 **Equations.** Completing the accounting identities with behavioural equations, we obtain the following system of 28 difference equations (the numbers match those of the script of the model, `1a_SBM.R`). For households:
 
-$$YD = WB + F_b - T + r_{b,-1} \cdot B_{h,-1} + r_{m,-1} \cdot M_{h,-1} \quad \text{(1) [I]}$$
+$$YD = WB + F_f + F_b - T + r_{b,-1} \cdot B_{h,-1} + r_{m,-1} \cdot M_{h,-1} \quad \text{(1) [I]}$$
 
-$$T = \theta \cdot (WB + F_b + r_{b,-1} \cdot B_{h,-1} + r_{m,-1} \cdot M_{h,-1}) \quad \text{(2) [B]}$$
+$$T = \theta \cdot (WB + F_f + F_b + r_{b,-1} \cdot B_{h,-1} + r_{m,-1} \cdot M_{h,-1}) \quad \text{(2) [B]}$$
 
 $$V_h = V_{h,-1} + YD - C \quad \text{(3) [I]}$$
 
@@ -255,15 +256,15 @@ $$B_h = V_h \cdot (\lambda_{10} + \lambda_{11} \cdot r_b) \quad \text{(7) [B]}$$
 
 $$M_h = V_h - H_h - B_h \quad \text{(8) [I]}$$
 
-Equation (1) defines disposable income as the sum of wages, distributed bank profits and interest income, net of taxes. Taxes are levied on all household income (2). Wealth accumulates through saving (3). Consumption depends on disposable income and on past wealth (5), and the propensity to consume out of income falls when the interest rate rises (4), as in Model PCEX2 of [Godley and Lavoie (2007, ch. 4)](#references). Without equation (4), and without the fiscal rule introduced below, a higher interest rate would only raise the interest income of households, and its effect on demand would always be expansionary. Households hold cash in proportion to their (past) spending, for transaction purposes (6), and allocate a share of their wealth to bills, which is higher the higher the interest rate (7). Deposits are the *buffer stock*: they absorb any unexpected change in wealth (8). For firms:
+Equation (1) defines disposable income as the sum of wages, the distributed profits of firms and banks, and interest income, net of taxes. Taxes are levied on all household income (2). Wealth accumulates through saving (3). Consumption depends on disposable income and on past wealth (5), and the propensity to consume out of income falls when the interest rate rises (4), as in Model PCEX2 of [Godley and Lavoie (2007, ch. 4)](#references). Without equation (4), and without the fiscal rule introduced below, a higher interest rate would only raise the interest income of households, and its effect on demand would always be expansionary. Households hold cash in proportion to their (past) spending, for transaction purposes (6), and allocate a share of their wealth to bills, which is higher the higher the interest rate (7). Deposits are the *buffer stock*: they absorb any unexpected change in wealth (8). For firms:
 
 $$Y = C + I + G \quad \text{(9) [E]}$$
 
-$$WB = Y - r_{l,-1} \cdot L_{d,-1} - AF \quad \text{(10) [I]}$$
+$$N = \frac{Y}{pr} \quad \text{(10) [B]}$$
 
-$$N = \frac{Y}{pr} \quad \text{(11) [B]}$$
+$$WB = \bar{w} \cdot N \quad \text{(11) [I]}$$
 
-$$w = \frac{WB}{N} \quad \text{(12) [I]}$$
+$$F_f = Y - WB - AF - r_{l,-1} \cdot L_{d,-1} \quad \text{(12) [I]}$$
 
 $$K^T = \kappa \cdot Y_{-1} \quad \text{(13) [B]}$$
 
@@ -277,9 +278,9 @@ $$K = K_{-1} + I - DA \quad \text{(17) [I]}$$
 
 $$L_d = L_{d,-1} + I - AF \quad \text{(18) [I]}$$
 
-Output is demand-determined (9). As in Model BMW, the wage bill is what is left of sales after paying interest on loans and setting aside amortisation funds (10), so that firms retain no profits. Employment depends on output and labour productivity (11), and income per employed worker is obtained residually (12). Firms want a capital stock proportional to past output (13), replace depreciated capital (14)-(15), and close a fraction of the gap between target and actual capital each period (16). Net investment adds to the capital stock (17) and is funded by new loans (18).
+Output is demand-determined (9). Employment depends on output and labour productivity (10). Firms pay an exogenous wage rate, $\bar{w}$, to each employed worker (11), and their profits are what is left of sales after paying wages and interest on loans and setting aside amortisation funds (12). Like banks, firms retain no profits: they are entirely distributed to households. Firms want a capital stock proportional to past output (13), replace depreciated capital (14)-(15), and close a fraction of the gap between target and actual capital each period (16). Net investment adds to the capital stock (17) and is funded by new loans (18).
 
-Following Model BMW, we call $WB$ the wage bill. However, since firms retain no profits, $WB$ is better read as the whole income from production distributed to households, that is, wages and distributed profits, with no distinction between the two. This is why $w = WB/N$ in equation (12) is income per employed worker rather than a wage rate in the strict sense. The distinction is made in Section 3.3, where the nominal wage rate is given and profits are the residual. In the agent-based models of Section 5, by contrast, $WB$ is shared among employed households only, so it is treated as wages.
+Since profits are entirely distributed, the split between wages and profits does not affect disposable income, and the level of $\bar{w}$ does not affect any other variable of the model: it only determines the distribution of income from production between wages and profits ($\bar{w} = 0.6$, so that profits are about 22% of GDP in the baseline). With a given wage rate and labour productivity, the wage share of GDP is constant, $\bar{w} / pr$, and any change in interest payments or amortisation funds is absorbed by profits. Model BMW makes a different choice: there, the wage bill is the residual, and there are no profits.
 
 For banks:
 
@@ -376,9 +377,9 @@ The core of the model is the block of equations inside the inner loop:
     for (iter in 1:100) {
 
       # A) HOUSEHOLDS ####
-      YD[j, i]   = WB[j, i] - TAX[j, i] +
+      YD[j, i]   = WB[j, i] + F_f[j, i] - TAX[j, i] +
         rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] + FB[j, i]  # Disposable income (1)
-      TAX[j, i]  = theta * (WB[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] +
+      TAX[j, i]  = theta * (WB[j, i] + F_f[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] +
         rm[j, i - 1] * M_h[j, i - 1])                                        # Taxes on household income (2)
       V_h[j, i]  = V_h[j, i - 1] + (YD[j, i] - C[j, i])                     # Wealth accumulation (3)
       alpha1[j, i] = alpha10 - alpha11 * rb[j, i - 1]               # Propensity to consume and interest rate (4)
@@ -389,9 +390,9 @@ The core of the model is the block of equations inside the inner loop:
 
       # B) FIRMS ####
       Y[j, i]    = C[j, i] + I[j, i] + G[j, i]                              # GDP (9)
-      WB[j, i]   = Y[j, i] - rl[j, i - 1] * L_d[j, i - 1] - AF[j, i]        # Wage bill = residual, no retained profits (10)
-      N[j, i]    = Y[j, i] / pr                                             # Employment (11)
-      w[j, i]    = WB[j, i] / N[j, i]                                       # Wage rate (12)
+      N[j, i]    = Y[j, i] / pr                                             # Employment (10)
+      WB[j, i]   = wbar * N[j, i]                                           # Wage bill (11)
+      F_f[j, i]  = Y[j, i] - WB[j, i] - AF[j, i] - rl[j, i - 1] * L_d[j, i - 1]  # Firms' profits = residual, all distributed (12)
       KT[j, i]   = kappa * Y[j, i - 1]                                      # Target capital (13)
       DA[j, i]   = delta * K[j, i - 1]                                      # Depreciation allowances (14)
       AF[j, i]   = DA[j, i]                                                 # Amortisation funds (15)
@@ -511,6 +512,7 @@ Compared with Table 5, there is one more asset (foreign bills, converted into do
 | Interest on deposits       | $+r_{m,-1} \cdot M_{h,-1}$                  |                            |                 | $-r_{m,-1} \cdot M_{s,-1}$       |                              |                              |                                             | 0        |
 | Interest on domestic bills | $+r_{b,-1} \cdot B_{h,-1}$                  |                            |                 | $+r_{b,-1} \cdot B_{b,-1}$       | $+r_{b,-1} \cdot B_{cb,-1}$  | $-r_{b,-1} \cdot B_{s,-1}$   | $+r_{b,-1} \cdot B_{w,-1}$                  | 0        |
 | Interest on foreign bills  | $+xr \cdot r_{w,-1} \cdot BF_{h,-1}$        |                            |                 |                                  |                              |                              | $-xr \cdot r_{w,-1} \cdot BF_{h,-1}$        | 0        |
+| Firms' profits             | $+F_f$                                      | $-F_f$                     |                 |                                  |                              |                              |                                             | 0        |
 | Bank profits               | $+F_b$                                      |                            |                 | $-F_b$                           |                              |                              |                                             | 0        |
 | Central bank profits       |                                             |                            |                 |                                  | $-F_{cb}$                    | $+F_{cb}$                    |                                             | 0        |
 | | | | | | | | | |
@@ -525,11 +527,11 @@ The column of the rest of the world in Table 8 shows that the current account of
 
 **Equations.** Model OPENSBM-FLEX has 37 equations (the numbers match those of the script of the model, `1c_OPENSBM_FLEX.R`). The equations of firms, banks and the government are those of Model SBM. Below, we only report the equations that change or are added. For households:
 
-$$YD = WB + F_b - T + r_{b,-1} \cdot B_{h,-1} + r_{m,-1} \cdot M_{h,-1} + xr \cdot r_{w,-1} \cdot BF_{h,-1} \quad \text{(1) [I]}$$
+$$YD = WB + F_f + F_b - T + r_{b,-1} \cdot B_{h,-1} + r_{m,-1} \cdot M_{h,-1} + xr \cdot r_{w,-1} \cdot BF_{h,-1} \quad \text{(1) [I]}$$
 
 $$CG = \Delta xr \cdot BF_{h,-1} \quad \text{(2) [I]}$$
 
-$$T = \theta \cdot (WB + F_b + r_{b,-1} \cdot B_{h,-1} + r_{m,-1} \cdot M_{h,-1} + xr \cdot r_{w,-1} \cdot BF_{h,-1}) \quad \text{(3) [B]}$$
+$$T = \theta \cdot (WB + F_f + F_b + r_{b,-1} \cdot B_{h,-1} + r_{m,-1} \cdot M_{h,-1} + xr \cdot r_{w,-1} \cdot BF_{h,-1}) \quad \text{(3) [B]}$$
 
 $$V_h = V_{h,-1} + YD - C + CG \quad \text{(4) [I]}$$
 
@@ -754,7 +756,7 @@ Since the three industries are consolidated in a single firm sector, the balance
 
 **Equations.** Model IO-SBM has 31 equations (the numbers match those of the script of the model, `2a_IO_SBM.R`). The equations of households, banks and the government are those of Model SBM. Two equations of firms change. Total employment is now the sum of employment in the three industries, and the target capital stock depends on the gross output of each industry, as explained in Section 3.1:
 
-$$N = \sum_j N_j \quad \text{(11) [I]}$$
+$$N = \sum_j N_j \quad \text{(10) [I]}$$
 
 $$K^T = \sum_j \kappa_j \cdot x_{j,-1} \quad \text{(13) [B]}$$
 
@@ -768,7 +770,7 @@ $$N_j = \frac{x_j}{pr_j} \quad \text{(21) [B]}$$
 
 Final demand for the product of each industry is a weighted sum of *real* consumption, investment and government spending (19). Since all prices are equal to one, real and nominal values coincide in this closure, but the IO block always works with quantities, and this will matter in Section 3.3. In (19), the vectors $\boldsymbol{\beta}_C$, $\boldsymbol{\beta}_I$ and $\boldsymbol{\beta}_G$ contain the shares of each component spent on agricultural goods, manufactured goods and services. Since the elements of each vector add up to one, the sum of final demands is equal to GDP. Consumption is mostly spent on services ($\boldsymbol{\beta}_C = [0.15, 0.35, 0.50]$), investment on manufactured goods ($\boldsymbol{\beta}_I = [0.20, 0.50, 0.30]$) and government spending on services ($\boldsymbol{\beta}_G = [0.10, 0.30, 0.60]$). Gross outputs are obtained from the Leontief inverse (20), and employment in each industry is gross output divided by labour productivity (21), which is highest in manufacturing ($pr_2 = 5$) and lowest in services ($pr_3 = 2.2$).
 
-Notice that income per worker $w$ is the same in all industries, and that $WB$ is still the residual of equation (10). This has a consequence worth noting. Since firms retain no profits and $WB$ is a residual, any change in employment that is not matched by a change in national income changes income per worker: if labour productivity rises, the same distributed income is shared by fewer workers, and $w$ rises (exercise 2 of Box G). This is an implication of the accounting closure inherited from Model BMW, not a theory of wages or of distribution, as nothing in the model describes how wages are set or how income is split between wages and profits. The closure is changed in Section 3.3, where the nominal wage rate is given and profits become the residual. The IO block determines *where* output is produced and *where* people are employed, while the macroeconomic block determines *how much* is produced in total. The two blocks interact through equation (13): the industrial composition of output affects the target capital stock, and therefore investment and national income.
+Notice that the wage rate $\bar{w}$ is the same in all industries ($\bar{w} = 1$), and that profits are still the residual of equation (12). This has a consequence worth noting. Any change in employment that is not matched by a change in national income changes the distribution of income: if labour productivity rises, fewer workers are employed at the same wage rate, the wage bill falls and profits rise (exercise 2 of Box G). Since profits are entirely distributed, disposable income and GDP are not affected. This is an implication of the accounting closure, not a theory of wages or of distribution, as nothing in the model describes how the wage rate is set. The IO block determines *where* output is produced and *where* people are employed, while the macroeconomic block determines *how much* is produced in total. The two blocks interact through equation (13): the industrial composition of output affects the target capital stock, and therefore investment and national income.
 
 **First experiment: higher government spending.** As in Section 2, government spending rises from ¥20 to ¥25 at period 101. Figure 9 shows GDP and the gross output of the three industries. National income follows the same path as in Model SBM, rising to about ¥165 in the long run. The effect is not uniform across industries in the short run, though. Since government spending is concentrated on services, the gross output of services rises slightly more than that of the other two industries. Employment rises too. In the long run, all industries grow by about 25%, like GDP: once consumption and investment have adjusted, the composition of final demand returns to its original proportions.
 
@@ -834,7 +836,7 @@ The operator `%*%` is the matrix product in `R`, while `*` and `/` operate eleme
 > ### ✏️ Box G - Exercises with Model IO-SBM
 >
 > 1. **Changing consumption habits.** Shift consumption towards services in the second scenario, by changing the shares in `betaC` (they must still add up to one; keep `G0` unchanged). What happens to GDP, investment and employment in the short run and in the long run? Compare the results with the second experiment above.
-> 1. **Productivity growth.** Raise labour productivity in manufacturing, `pr[2]`, in the second scenario. What happens to employment, income per worker and GDP? Why does national income not change?
+> 1. **Productivity growth.** Raise labour productivity in manufacturing, `pr[2]`, in the second scenario. What happens to employment, the wage bill, profits and GDP? Why does national income not change?
 > 1. **A change in technique.** Raise the technical coefficient $a_{21}$ (manufactured goods used in agriculture), by changing `A[2, 1]` in the second scenario and then recomputing the Leontief inverse, `Leontief <- solve(diag(nIndustries) - A)` (it is calculated only once at the top of the script). How do the Leontief inverse and the output multipliers change? What happens to gross output and to the capital stock?
 > 1. **Multipliers.** Compute the output multipliers, `colSums(Leontief)`, and the employment multipliers, `(1 / pr) %*% Leontief`. Which industry has the largest effect on total output, and which on total employment? Explain the difference.
 >
@@ -884,13 +886,13 @@ where the price indices are weighted averages of current prices, with the compos
 
 **A note on money illusion.** Equation (5) leaves out a correction that is usually made when prices change. When prices rise, the real value of the wealth held by households falls, by $\pi \cdot V_{h,-1} / p_c$, where $\pi = p_c / p_{c,-1} - 1$ is the inflation rate. Following [Godley and Lavoie (2007, ch. 9)](#references), this loss can be subtracted from real disposable income, so that consumption depends on the Haig-Simons measure of real income, $YD / p_c - \pi \cdot V_{h,-1} / p_c$. Households then suffer no *money illusion*: they treat the erosion of their wealth by inflation as a loss of income, and cut their consumption at once. Without the correction, as in equation (5), households do not count the inflation loss on their wealth as a loss of income. They still react to it, but only gradually, through the lower real value of their wealth in the second term of the consumption function. This is a mild form of money illusion. We tested both specifications and decided to leave the correction out, for the sake of the stability of the model. In this model, prices respond to output through the mark-ups, and the correction feeds the current inflation rate, multiplied by a stock of wealth almost three times national income, directly into consumption in the same period. Small changes in output then cause large swings in consumption, which feed back on output. With the correction, the model becomes unstable, unless the mark-ups react only weakly to demand ($\mu^p_1 = 0.05$ rather than 0.2), and even then a one-off rise in prices has implausibly large effects: a 10% rise in the nominal wage reduces real GDP by about one third on impact, against about 5% without the correction. In the open-economy version of Section 3.4, the correction also makes the solution of each period much slower to converge. The long-run results are the same in both cases. Exercise 4 of Box H asks you to compare the two specifications.
 
-Second, the distribution of income is now determined by prices. The wage bill is no longer a residual: it is the nominal wage rate times employment (15). It is now **profits** that are the residual, and they are entirely distributed to households, who pay taxes on them (1)-(2):
+Second, the distribution of income is now determined by prices. As in Model SBM, the wage bill is the nominal wage rate times employment (15), and profits are the residual, entirely distributed to households, who pay taxes on them (1)-(2). Unlike in Model SBM, however, prices move with the mark-ups, so that the real wage and the profit share change:
 
 $$WB = \bar{w} \cdot N \quad \text{(15) [I]}$$
 
-$$FD = Y - WB - AF - r_{l,-1} \cdot L_{d,-1} \quad \text{(16) [I]}$$
+$$F_f = Y - WB - AF - r_{l,-1} \cdot L_{d,-1} \quad \text{(16) [I]}$$
 
-Third, amortisation funds are set aside at the replacement cost of capital, $AF = p_i \cdot DA$ (19), and the fiscal rule is expressed in real terms (39). The other equations are unchanged: in particular, wealth, income and the portfolio choices of households are still expressed in nominal terms. In the transactions-flow matrix, the only change is a new row recording the distributed profits of firms ($+FD$ for households, $-FD$ for the current account of firms). In the balance-sheet matrix, fixed capital is recorded at its book value, the cumulated nominal net investment $K_n = K_{n,-1} + I - AF$, which is always equal to the stock of loans $L_d$. Firms' net worth is therefore still zero, and Table 5 holds with $K_n$ in place of $K$.
+Third, amortisation funds are set aside at the replacement cost of capital, $AF = p_i \cdot DA$ (19), and the fiscal rule is expressed in real terms (39). The other equations are unchanged: in particular, wealth, income and the portfolio choices of households are still expressed in nominal terms. The transactions-flow matrix is that of Model SBM. In the balance-sheet matrix, fixed capital is recorded at its book value, the cumulated nominal net investment $K_n = K_{n,-1} + I - AF$, which is always equal to the stock of loans $L_d$. Firms' net worth is therefore still zero, and Table 5 holds with $K_n$ in place of $K$.
 
 **An experiment: higher government spending.** Real government spending rises from ¥20 to ¥25 at period 101. Figure 11 shows the results. Real GDP follows a path similar to that of the fixed-price closure, rising from about ¥130 to about ¥162 (at constant prices). As output exceeds its normal level, mark-ups rise, and so do prices: the GDP deflator rises by about 2.6% within four periods. Since the nominal wage rate is fixed, the real wage falls by a similar amount. The rise in prices is temporary: as normal output catches up with actual output, mark-ups return to their normal levels, and prices and the real wage slowly go back to their baseline levels.
 
@@ -1248,7 +1250,7 @@ Model **AB-SBM** (`4a_ABM_SBM.R`) is Model SBM populated by 180 households. Each
 1. the economy needs one worker for each unit of planned demand, and a **job lottery** fills the jobs: with a hiring spread $s = 0.1$, the number of jobs filled is a random fraction of those needed, so that some jobs remain unfilled;
 1. households are randomly ordered in two independent queues: one decides who gets a job, the other who reaches the shop first;
 1. goods are served first to the government, then to firms, and finally to households, **first-come-first-served**, until they run out;
-1. the wage bill (what is left of sales after interest and depreciation, here treated as wages) is split among the employed, and bank profits among all households;
+1. each employed household earns the wage rate $\bar{w}$, firms' profits (what is left of sales after wages, interest and depreciation) are split equally among the employed, and bank profits among all households;
 1. households pay taxes, accumulate wealth and choose their portfolio (cash for transactions, bills, and deposits as the buffer stock).
 
 The core of the matching process is:
@@ -1383,8 +1385,8 @@ The coefficients of the SFC block can be divided into three groups, which are id
 | $G$ | Final consumption expenditure (P.3), possibly plus gross fixed capital formation (P.51g) | General government (S.13) |
 | $I$ | Gross fixed capital formation (P.51g) | Non-financial corporations (S.11) |
 | $DA$, $AF$ | Consumption of fixed capital (P.51c) | Non-financial corporations (S.11) |
-| $WB$ | Compensation of employees (D.1). In the aggregate and fixed-price IO models, where firms retain no profits, also the distributed income of corporations (D.42) | S.11 to S.14 |
-| $FD$ | Distributed income of corporations (D.42), in the Sraffa-like versions | S.11 to S.14 |
+| $WB$ | Compensation of employees (D.1) | S.11 to S.14 |
+| $F_f$ | Distributed income of corporations (D.42) | S.11 to S.14 |
 | $T$ | Current taxes on income, wealth, etc. (D.5) | S.14 to S.13 |
 | Interest flows | Interest (D.41) | All sectors |
 | $F_b$, $F_{cb}$ | Distributed income of corporations (D.42) | S.122 to S.14, S.121 to S.13 |

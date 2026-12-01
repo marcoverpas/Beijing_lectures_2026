@@ -16,8 +16,9 @@
 #    - a random job lottery fills those jobs (some stay unfilled = friction);
 #    - goods are served first to the government, then to firms (investment),
 #      then to households, first-come-first-served;
-#    - the wage bill left after interest and depreciation is split equally
-#      among the employed; bank profits are split equally among households;
+#    - each employed household earns the wage rate wbar, and firms' profits
+#      (after wages, interest and depreciation) are split equally among the
+#      employed; bank profits are split equally among households;
 #    - households pay taxes and allocate wealth between cash (for
 #      transactions), bills and deposits (the buffer stock).
 #  Two independent random shuffles of households per period decide who gets
@@ -45,6 +46,7 @@ delta       <- 0.1         # Depreciation rate
 gamma       <- 0.1         # Speed of adjustment of capital to its target
 kappa       <- 1.5         # Target capital-output ratio
 pr          <- 1           # Labour productivity
+wbar        <- 0.6         # Wage rate
 rb          <- 0.02        # Interest rate on bills
 rm          <- 0.02        # Interest rate on deposits
 rl          <- 0.02        # Interest rate on loans
@@ -129,16 +131,19 @@ for (mc in 1:MC) {
 
     ## TICK 5: firms and banks ####
     Llag = L; B_blag = B_b
-    WB  = Y - rl * Llag - DA                            # Macro: wage bill = residual
+    WB  = wbar * N                                      # Macro: wage bill
+    F_f = Y - WB - rl * Llag - DA                       # Macro: firms' profits = residual, all distributed
     K   = K + Is - DA                                   # Macro: capital accumulation
     L   = L + Is - DA                                   # Macro: loans fund net investment  
     FB  = rl * Llag + rb * B_blag - rm * sum(m)         # Macro: bank profits (m still lagged here)
 
     ## TICK 6: incomes, taxes, wealth ####
     wage = rep(0, nHouseholds)
-    if (N >= 1) wage[order_j[1:N]] = WB / N             # Micro: wage of the employed
+    prof = rep(0, nHouseholds)
+    if (N >= 1) wage[order_j[1:N]] = wbar               # Micro: wage of the employed
+    if (N >= 1) prof[order_j[1:N]] = F_f / N            # Micro: profits, shared equally among the employed
     intinc = rb * b + rm * m                            # Micro: interest on last period's bills and deposits
-    income = wage + FB / nHouseholds + intinc           # Micro: total income
+    income = wage + prof + FB / nHouseholds + intinc    # Micro: total income
     tax    = theta * income                             # Micro: taxes
     yd     = income - tax                               # Micro: disposable income (also used NEXT period)
     v      = v + yd - c                                 # Micro: wealth accumulation

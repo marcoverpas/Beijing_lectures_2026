@@ -24,6 +24,7 @@ delta       <- 0.1         # Depreciation rate
 gamma       <- 0.1         # Speed of adjustment of capital to its target
 kappa       <- 1.5         # Target capital-output ratio
 pr          <- 1           # Labour productivity
+wbar        <- 0.6         # Wage rate
 Gbase       <- 20          # Government spending (baseline)
 Gshock      <- 25          # Government spending (scenario 2)
 q           <- 1           # Fiscal rule: share of the extra interest bill offset by lower spending
@@ -44,7 +45,7 @@ M_h   <- matrix(0, nScenarios, nPeriods)  # Bank deposits held by households
 Y     <- matrix(0, nScenarios, nPeriods)  # Output / income (GDP)
 WB    <- matrix(0, nScenarios, nPeriods)  # Wage bill
 N     <- matrix(0, nScenarios, nPeriods)  # Employment
-w     <- matrix(0, nScenarios, nPeriods)  # Wage rate
+F_f   <- matrix(0, nScenarios, nPeriods)  # Firms' profits
 I     <- matrix(0, nScenarios, nPeriods)  # Gross investment
 K     <- matrix(0, nScenarios, nPeriods)  # Capital stock
 KT    <- matrix(0, nScenarios, nPeriods)  # Target capital stock
@@ -86,9 +87,9 @@ for (j in 1:nScenarios) {
     for (iter in 1:100) {
 
       # A) HOUSEHOLDS ####
-      YD[j, i]   = WB[j, i] - TAX[j, i] +
+      YD[j, i]   = WB[j, i] + F_f[j, i] - TAX[j, i] +
         rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] + FB[j, i]  # Disposable income (1)
-      TAX[j, i]  = theta * (WB[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] +
+      TAX[j, i]  = theta * (WB[j, i] + F_f[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] +
         rm[j, i - 1] * M_h[j, i - 1])                                        # Taxes on household income (2)
       V_h[j, i]  = V_h[j, i - 1] + (YD[j, i] - C[j, i])                     # Wealth accumulation (3)
       alpha1[j, i] = alpha10 - alpha11 * rb[j, i - 1]               # Propensity to consume and interest rate (4)
@@ -99,9 +100,9 @@ for (j in 1:nScenarios) {
 
       # B) FIRMS ####
       Y[j, i]    = C[j, i] + I[j, i] + G[j, i]                              # GDP (9)
-      WB[j, i]   = Y[j, i] - rl[j, i - 1] * L_d[j, i - 1] - AF[j, i]        # Wage bill = residual, no retained profits (10)
-      N[j, i]    = Y[j, i] / pr                                             # Employment (11)
-      w[j, i]    = WB[j, i] / N[j, i]                                       # Wage rate (12)
+      N[j, i]    = Y[j, i] / pr                                             # Employment (10)
+      WB[j, i]   = wbar * N[j, i]                                           # Wage bill (11)
+      F_f[j, i]  = Y[j, i] - WB[j, i] - AF[j, i] - rl[j, i - 1] * L_d[j, i - 1]  # Firms' profits = residual, all distributed (12)
       KT[j, i]   = kappa * Y[j, i - 1]                                      # Target capital (13)
       DA[j, i]   = delta * K[j, i - 1]                                      # Depreciation allowances (14)
       AF[j, i]   = DA[j, i]                                                 # Amortisation funds (15)

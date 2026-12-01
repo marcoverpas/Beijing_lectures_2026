@@ -64,7 +64,7 @@ M_h   <- matrix(0, nScenarios, nPeriods)  # Bank deposits held by households
 Y     <- matrix(0, nScenarios, nPeriods)  # GDP (nominal)
 Yr    <- matrix(0, nScenarios, nPeriods)  # GDP (real)
 WB    <- matrix(0, nScenarios, nPeriods)  # Wage bill
-FD    <- matrix(0, nScenarios, nPeriods)  # Distributed profits of firms
+F_f   <- matrix(0, nScenarios, nPeriods)  # Firms' profits
 N     <- matrix(0, nScenarios, nPeriods)  # Employment
 I     <- matrix(0, nScenarios, nPeriods)  # Gross investment (nominal)
 Ir    <- matrix(0, nScenarios, nPeriods)  # Gross investment (real)
@@ -124,9 +124,9 @@ for (j in 1:nScenarios) {
     for (iter in 1:100) {
 
       # A) HOUSEHOLDS ####
-      YD[j, i]   = WB[j, i] + FD[j, i] - TAX[j, i] +
+      YD[j, i]   = WB[j, i] + F_f[j, i] - TAX[j, i] +
         rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] + FB[j, i]  # Disposable income (1)
-      TAX[j, i]  = theta * (WB[j, i] + FD[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] +
+      TAX[j, i]  = theta * (WB[j, i] + F_f[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] +
         rm[j, i - 1] * M_h[j, i - 1])                                        # Taxes on household income (2)
       V_h[j, i]  = V_h[j, i - 1] + (YD[j, i] - C[j, i])                     # Wealth accumulation (3)
       alpha1[j, i] = alpha10 - alpha11 * rb[j, i - 1]               # Propensity to consume and interest rate (4)
@@ -144,7 +144,7 @@ for (j in 1:nScenarios) {
       p_y[j, i]  = ifelse(Yr[j, i] > 0, Y[j, i] / Yr[j, i], 1)              # GDP deflator (13)
       N[j, i]    = sum(Nz[j, i, ])                                          # Employment (14)
       WB[j, i]   = wbar * N[j, i]                                           # Wage bill (15)
-      FD[j, i]   = Y[j, i] - WB[j, i] - AF[j, i] - rl[j, i - 1] * L_d[j, i - 1]  # Profits = residual, all distributed (16)
+      F_f[j, i]  = Y[j, i] - WB[j, i] - AF[j, i] - rl[j, i - 1] * L_d[j, i - 1]  # Firms' profits = residual, all distributed (16)
       KT[j, i]   = sum(kappaj * x[j, i - 1, ])                         # Target capital (17)
       DA[j, i]   = delta * K[j, i - 1]                                      # Depreciation, real (18)
       AF[j, i]   = p_i[j, i] * DA[j, i]                                     # Amortisation funds at replacement cost (19)

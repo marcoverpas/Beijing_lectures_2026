@@ -87,7 +87,7 @@ M_h   <- matrix(0, nScenarios, nPeriods)  # Bank deposits held by households
 Y     <- matrix(0, nScenarios, nPeriods)  # GDP (nominal)
 Yr    <- matrix(0, nScenarios, nPeriods)  # GDP (real)
 WB    <- matrix(0, nScenarios, nPeriods)  # Wage bill
-FD    <- matrix(0, nScenarios, nPeriods)  # Distributed profits of firms
+F_f   <- matrix(0, nScenarios, nPeriods)  # Firms' profits
 N     <- matrix(0, nScenarios, nPeriods)  # Employment
 I     <- matrix(0, nScenarios, nPeriods)  # Gross investment (nominal)
 Ir    <- matrix(0, nScenarios, nPeriods)  # Gross investment (real)
@@ -167,11 +167,11 @@ for (j in 1:nScenarios) {
       check0 <- c(Y[j, i], V_h[j, i], p_c[j, i], xr[j, i])  # Values at the previous iteration
 
       # A) HOUSEHOLDS ####
-      YD[j, i]   = WB[j, i] + FD[j, i] - TAX[j, i] +
+      YD[j, i]   = WB[j, i] + F_f[j, i] - TAX[j, i] +
         rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] +
         rw[j, i - 1] * BF_h[j, i - 1] * xr[j, i] + FB[j, i]                  # Disposable income (1)
       CG[j, i]   = (xr[j, i] - xr[j, i - 1]) * BF_h[j, i - 1]               # Capital gains (2)
-      TAX[j, i]  = theta * (WB[j, i] + FD[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] +
+      TAX[j, i]  = theta * (WB[j, i] + F_f[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] +
         rw[j, i - 1] * BF_h[j, i - 1] * xr[j, i])                            # Taxes on household income (3)
       V_h[j, i]  = V_h[j, i - 1] + (YD[j, i] - C[j, i]) + CG[j, i]              # Wealth accumulation (4)
       alpha1[j, i] = alpha10 - alpha11 * rb[j, i - 1]               # Propensity to consume and interest rate (5)
@@ -190,7 +190,7 @@ for (j in 1:nScenarios) {
       p_y[j, i]  = ifelse(Yr[j, i] > 0, Y[j, i] / Yr[j, i], 1)              # GDP deflator (15)
       N[j, i]    = sum(Nz[j, i, ])                                          # Employment (16)
       WB[j, i]   = wbar * N[j, i]                                           # Wage bill (17)
-      FD[j, i]   = Y[j, i] - WB[j, i] - AF[j, i] - rl[j, i - 1] * L_d[j, i - 1]  # Profits = residual, all distributed (18)
+      F_f[j, i]  = Y[j, i] - WB[j, i] - AF[j, i] - rl[j, i - 1] * L_d[j, i - 1]  # Firms' profits = residual, all distributed (18)
       KT[j, i]   = sum(kappaj * x[j, i - 1, ])                         # Target capital (19)
       DA[j, i]   = delta * K[j, i - 1]                                      # Depreciation, real (20)
       AF[j, i]   = p_i[j, i] * DA[j, i]                                     # Amortisation funds at replacement cost (21)
@@ -268,7 +268,7 @@ cat("\n Values at period", nPeriods, "(baseline | higher G): \n Y (nominal) =",
     "\n p =", round(p[1, nPeriods, ], 3), "|", round(p[2, nPeriods, ], 3),
     "\n p_c =", round(p_c[1, nPeriods], 3), "|", round(p_c[2, nPeriods], 3),
     "\n xr =", round(xr[1, nPeriods], 3), "|", round(xr[2, nPeriods], 3),
-    "\n FD / Y =", round(FD[1, nPeriods] / Y[1, nPeriods], 3), "|", round(FD[2, nPeriods] / Y[2, nPeriods], 3))
+    "\n F_f / Y =", round(F_f[1, nPeriods] / Y[1, nPeriods], 3), "|", round(F_f[2, nPeriods] / Y[2, nPeriods], 3))
 cat("\n ******************************")
 
 # Plot the results ####

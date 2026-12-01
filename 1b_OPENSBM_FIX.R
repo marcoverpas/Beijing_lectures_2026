@@ -29,6 +29,7 @@ delta       <- 0.1         # Depreciation rate
 gamma       <- 0.1         # Speed of adjustment of capital to its target
 kappa       <- 1.5         # Target capital-output ratio
 pr          <- 1           # Labour productivity
+wbar        <- 0.6         # Wage rate
 eps0        <- log(0.1)    # Export equation: constant
 eps1        <- 0.8         # Export equation: elasticity to exchange rate
 eps2        <- 1           # Export equation: elasticity to foreign income
@@ -58,7 +59,7 @@ M_h   <- matrix(0, nScenarios, nPeriods)  # Bank deposits held by households
 Y     <- matrix(0, nScenarios, nPeriods)  # Output / income (GDP)
 WB    <- matrix(0, nScenarios, nPeriods)  # Wage bill
 N     <- matrix(0, nScenarios, nPeriods)  # Employment
-w     <- matrix(0, nScenarios, nPeriods)  # Wage rate
+F_f   <- matrix(0, nScenarios, nPeriods)  # Firms' profits
 I     <- matrix(0, nScenarios, nPeriods)  # Gross investment
 K     <- matrix(0, nScenarios, nPeriods)  # Capital stock
 KT    <- matrix(0, nScenarios, nPeriods)  # Target capital stock
@@ -111,11 +112,11 @@ for (j in 1:nScenarios) {
     for (iter in 1:100) {
 
       # A) HOUSEHOLDS ####
-      YD[j, i]   = WB[j, i] - TAX[j, i] +
+      YD[j, i]   = WB[j, i] + F_f[j, i] - TAX[j, i] +
         rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] +
         rw[j, i - 1] * BF_h[j, i - 1] * xr[j, i] + FB[j, i]                  # Disposable income (1)
       CG[j, i]   = (xr[j, i] - xr[j, i - 1]) * BF_h[j, i - 1]               # Capital gains (2)
-      TAX[j, i]  = theta * (WB[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] +
+      TAX[j, i]  = theta * (WB[j, i] + F_f[j, i] + FB[j, i] + rb[j, i - 1] * B_h[j, i - 1] + rm[j, i - 1] * M_h[j, i - 1] +
         rw[j, i - 1] * BF_h[j, i - 1] * xr[j, i])                            # Taxes on household income (3)
       V_h[j, i]  = V_h[j, i - 1] + (YD[j, i] - C[j, i]) + CG[j, i]              # Wealth accumulation (4)
       alpha1[j, i] = alpha10 - alpha11 * rb[j, i - 1]               # Propensity to consume and interest rate (5)
@@ -127,9 +128,9 @@ for (j in 1:nScenarios) {
 
       # B) FIRMS ####
       Y[j, i]    = C[j, i] + I[j, i] + G[j, i] + X[j, i] - IM[j, i]         # GDP (11)
-      WB[j, i]   = Y[j, i] - rl[j, i - 1] * L_d[j, i - 1] - AF[j, i]        # Wage bill = residual, no retained profits (12)
-      N[j, i]    = Y[j, i] / pr                                             # Employment (13)
-      w[j, i]    = WB[j, i] / N[j, i]                                       # Wage rate (14)
+      N[j, i]    = Y[j, i] / pr                                             # Employment (12)
+      WB[j, i]   = wbar * N[j, i]                                           # Wage bill (13)
+      F_f[j, i]  = Y[j, i] - WB[j, i] - AF[j, i] - rl[j, i - 1] * L_d[j, i - 1]  # Firms' profits = residual, all distributed (14)
       KT[j, i]   = kappa * Y[j, i - 1]                                      # Target capital (15)
       DA[j, i]   = delta * K[j, i - 1]                                      # Depreciation allowances (16)
       AF[j, i]   = DA[j, i]                                                 # Amortisation funds (17)
