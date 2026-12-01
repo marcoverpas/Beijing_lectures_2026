@@ -114,8 +114,8 @@ In practice, each model is built around two tables. The **balance-sheet matrix**
 
 |                    | Households | Firms | Government | Row tot. |
 |:-------------------|:----------:|:-----:|:----------:|:--------:|
-| Money              | $+H$       |       | $-H$       | 0        |
-| Net worth          | $-V_h$     | 0     | $+V_h$     | 0        |
+| Money              | $+H_h$     |       | $-H_s$     | 0        |
+| Net worth          | $-V_h$     | 0     | $+V_g$     | 0        |
 | **Column tot.**    | 0          | 0     | 0          | 0        |
 
 #### Table 3. Transactions-flow matrix (schematic)
@@ -126,7 +126,7 @@ In practice, each model is built around two tables. The **balance-sheet matrix**
 | Government spending |             | $+G$   | $-G$        | 0        |
 | Income (wages)      | $+Y$        | $-Y$   |             | 0        |
 | Taxes               | $-T$        |        | $+T$        | 0        |
-| Change in money     | $-\Delta H$ |        | $+\Delta H$ | 0        |
+| Change in money     | $-\Delta H_h$ |        | $+\Delta H_s$ | 0        |
 | **Column tot.**     | 0           | 0      | 0           | 0        |
 
 **Identities, behaviour and the hidden equation.** The columns and rows of the two matrices give the **accounting identities** of the model: for instance, the household column says that disposable income not spent on consumption must be added to the stock of money held. The identities are then closed with **behavioural equations**, usually simple rules of thumb and stock-flow norms describing how each sector spends, saves, invests and allocates its wealth across assets, and with **equilibrium conditions**, which state that the supply of an item is equal to the demand for it (for instance, firms produce what is demanded, and banks supply all the loans that firms demand), together with the choice of the exogenous variables (government spending, interest rates, and so on). Because the matrices are watertight, every model contains one **redundant** (or *hidden*) equation, logically implied by all the others. This is the SFC counterpart of Walras' law. The hidden equation is omitted from the code and used instead to check that the model is correctly specified: if it does not hold in the simulations, an error has been made somewhere. In all the models of this repository, the hidden equation is the equality between the cash demanded by households and the cash supplied by the central bank, $H_h = H_s$.
