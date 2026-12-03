@@ -455,7 +455,7 @@ Notice that the order of the equations does not matter for the solution: since t
 
 > ### ✏️ Box C - Exercises with Model SBM
 >
-> 1. **Monetary policy.** Raise the interest rate in the second scenario, instead of government spending: set `rb[j, i]`, `rm[j, i]` and `rl[j, i]` to a higher value when `i >= shockStart && j == 2`, and leave `G0` unchanged. What happens to national income in the short run and in the long run? Why? Repeat the experiment with `q <- 0`, so that the government does not react to its higher interest bill: what changes, and why? Finally, set `alpha11 <- 0`, adjusting `alpha10` so that the propensity to consume is unchanged at the baseline interest rate. (Hint: who receives the interest paid by the government, and what happens to public debt in the long run?)
+> 1. **Monetary policy.** Raise the interest rate in the second scenario, instead of government spending: set `rb[j, i]`, `rm[j, i]` and `rl[j, i]` to a higher value when `i >= shockStart && j == 2`, and leave `G0` unchanged. What happens to national income in the short run and in the long run? Why? Repeat the experiment with `q <- 0`, so that the government does not react to its higher interest bill: what changes, and why? Finally, set `alpha11 <- 0`, adjusting `alpha10` so that the propensity to consume is unchanged at the baseline interest rate, and repeat both experiments. (Hint: who receives the interest paid by the government, and what happens to public debt in the long run?)
 > 1. **The paradox of thrift.** Lower the autonomous propensity to consume out of income, `alpha10`, in the second scenario. Compare the short-run and the long-run effects on national income, and explain them using the steady-state formula above.
 > 1. **The portfolio of households.** Raise `lambda10`, the share of wealth held in bills. How does the composition of household wealth change? What happens to the bills held by banks and to the cash issued by the central bank?
 > 1. **Breaking an identity.** The safest way to see what happens when a model is not stock-flow consistent is to change one of its identities. In equation (25), drop the central bank profits, `F_cb[j, i]`, from the government deficit, as if the profits paid by the central bank were never received. Run the model again and look at panel a): what happens to the consistency check $H_h - H_s$, and why?
@@ -996,7 +996,7 @@ The results differ markedly from those of the fixed-price closure. First, the do
 > 1. **Import content.** In `2c_IO_OPENSBM.R`, raise the import content of consumption, `psiC`, in the second scenario (keep `G0` unchanged). What happens to gross output by industry and to national income? Why is national income almost unaffected? (Hint: which equation determines total imports?)
 > 1. **Pass-through.** Compare the government-spending experiment in `2c_IO_OPENSBM.R` and `2d_IO_OPENSBM_SRAFFA.R`. Why does the exchange rate depreciate so much more when prices are Sraffa-like? (Hint: plot the ratio `p_m / p_x` in the two scenarios.)
 > 1. **Rigid mark-ups in the open economy.** In `2d_IO_OPENSBM_SRAFFA.R`, set `mup1 <- 0` and repeat the government-spending experiment. Is the long-run depreciation of the currency affected? Why?
-> 1. **A foreign boom.** Raise foreign income, `yw`, in the second scenario of `2d_IO_OPENSBM_SRAFFA.R`. What happens to the exchange rate, the consumer price index and the real wage? Who gains from the foreign boom?
+> 1. **A foreign boom.** Raise foreign income, `yw`, in the second scenario of `2d_IO_OPENSBM_SRAFFA.R`, instead of government spending. What happens to the exchange rate, the consumer price index and the real wage? Who gains from the foreign boom?
 >
 > 👉 **Answers:** [here](ANSWERS.md#box-i---open-io-models).
 
@@ -1099,9 +1099,9 @@ Notice that `sum(eps_en * x[j, i, ])` is the scalar product between the vector o
 > ### ✏️ Box J - Exercises with Model ECO-IO-SBM (climate block)
 >
 > 1. **Faster decarbonisation.** Raise the rate of decline of the CO<sub>2</sub> intensity of energy, `g_beta_e`, at the top of the script. What happens to emissions, temperature and GDP?
-> 1. **A greener energy mix.** Raise the share of renewable energy, `eta_en`, in all industries from period 101 in the second scenario (keep `G0` unchanged). Compare the effect on temperature with that of the fiscal expansion.
-> 1. **Structural change.** Shift consumption towards services, by changing the shares in `betaC` in the second scenario. What happens to emissions and temperature? And to GDP?
-> 1. **No feedback.** Set `omega1 <- 0`. How much lower is GDP in the baseline because of climate change? Is the temperature at period 200 higher or lower without the feedback? Why?
+> 1. **A greener energy mix.** Keep the fiscal expansion and, from period 101 in the second scenario, also raise the share of renewable energy, `eta_en`, in all industries. What happens to emissions, temperature and GDP, compared with the fiscal expansion alone? Can a greener energy mix offset the additional warming caused by higher output?
+> 1. **Structural change.** Shift consumption towards services, by changing the shares in `betaC` in the second scenario (keep `G0` unchanged). What happens to emissions and temperature? And to GDP?
+> 1. **No feedback.** Set `omega1 <- 0`, so that warming no longer affects the economy. Is GDP in the baseline higher or lower without the feedback? And the temperature at period 200? Why?
 >
 > 👉 **Answers:** [here](ANSWERS.md#box-j---model-eco-io-sbm-climate-block).
 
@@ -1202,7 +1202,7 @@ In the baseline, the gross output of the open economy is larger than that of the
 > ### ✏️ Box K - Exercises with the full ecological block
 >
 > 1. **Recycling.** Raise the recycling rate, `rho_dis`, in the second scenario of `3b_ECO_IO_SBM_FULL.R` (keep `G0` unchanged). What happens to extraction, waste and matter reserves? Does GDP change?
-> 1. **Durability.** Lower the discard rates of durable goods, `zeta_dc`, in the second scenario. What happens to the socio-economic stock, discards and waste?
+> 1. **Durability.** Lower the discard rates of durable goods, `zeta_dc`, in the second scenario of `3b_ECO_IO_SBM_FULL.R` (keep `G0` unchanged). What happens to the socio-economic stock, discards and waste?
 > 1. **The physical flow matrix.** After running `3b_ECO_IO_SBM_FULL.R`, check that the matter column of Table 11 adds up to zero in every period: `MAT + REC + CEN + O2 - EMIS - DIS - (XMAT - XDUR) - (KH - KH_lag)`, where `KH_lag` is the socio-economic stock of the previous period.
 > 1. **Energy and matter.** Raise the share of renewable energy, `eta_en`, in the second scenario of `3b_ECO_IO_SBM_FULL.R` (keep `G0` unchanged). What happens to non-renewable energy use, emissions and energy reserves? Does the extraction of matter change? Why?
 >
