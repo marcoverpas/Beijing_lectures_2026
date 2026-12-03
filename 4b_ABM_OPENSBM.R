@@ -5,7 +5,7 @@
 #           foreign-sector set-up as in the OPENSIMPLEST model;
 #           agent-based set-up as in the Leeds lectures (AB-PC, AB-BMW)
 #  Author: Marco Veronese Passarella
-#  Last change: 01/12/2026
+#  Last change: 03/12/2026
 # *************************************************************************
 #  Conventions: upper-case = MACRO total; lower-case = MICRO (one household)
 # *************************************************************************
@@ -19,9 +19,9 @@
 #    - goods are served first to foreign buyers (exports), then to the
 #      government, then to firms (investment), then to households,
 #      first-come-first-served;
-#    - each employed household earns the wage rate w, and firms' profits
-#      (after wages, interest and depreciation) are split equally among the
-#      employed; bank profits are split equally among households;
+#    - each employed household earns the wage rate w; firms' profits
+#      (after wages, interest and depreciation) and bank profits are split
+#      equally among all households, whether employed or not;
 #    - households pay taxes and allocate wealth between cash (for
 #      transactions), domestic bills, foreign bills and deposits (buffer);
 #    - the exchange rate adjusts to the current account; the rest of the
@@ -164,12 +164,11 @@ for (mc in 1:MC) {
 
     ## TICK 6: incomes, taxes, wealth ####
     wage = rep(0, nHouseholds)
-    prof = rep(0, nHouseholds)
     if (N >= 1) wage[order_j[1:N]] = w                  # Micro: wage of the employed
-    if (N >= 1) prof[order_j[1:N]] = F_f / N            # Micro: profits, shared equally among the employed
+    prof = (F_f + F_b) / nHouseholds                    # Micro: firms' and bank profits, shared equally among all households
     xrlag  = xr
     intinc = rb * b + rm * m + rw * bf * xr             # Micro: interest on last period's assets (xr not yet updated)
-    income = wage + prof + F_b / nHouseholds + intinc   # Micro: total income
+    income = wage + prof + intinc                       # Micro: total income
     tax    = theta * income                             # Micro: taxes
     yd     = income - tax                               # Micro: disposable income (also used NEXT period)
     v      = v + yd - c                                 # Micro: wealth accumulation (before capital gains)

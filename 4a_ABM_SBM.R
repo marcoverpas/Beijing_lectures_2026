@@ -4,7 +4,7 @@
 #  Sources: Godley & Lavoie, Monetary Economics, chapters 4 and 7;
 #           agent-based set-up as in the Leeds lectures (AB-PC, AB-BMW)
 #  Author: Marco Veronese Passarella
-#  Last change: 01/12/2026
+#  Last change: 03/12/2026
 # *************************************************************************
 #  Conventions: upper-case = MACRO total; lower-case = MICRO (one household)
 # *************************************************************************
@@ -16,9 +16,9 @@
 #    - a random job lottery fills those jobs (some stay unfilled = friction);
 #    - goods are served first to the government, then to firms (investment),
 #      then to households, first-come-first-served;
-#    - each employed household earns the wage rate w, and firms' profits
-#      (after wages, interest and depreciation) are split equally among the
-#      employed; bank profits are split equally among households;
+#    - each employed household earns the wage rate w; firms' profits
+#      (after wages, interest and depreciation) and bank profits are split
+#      equally among all households, whether employed or not;
 #    - households pay taxes and allocate wealth between cash (for
 #      transactions), bills and deposits (the buffer stock).
 #  Two independent random shuffles of households per period decide who gets
@@ -139,11 +139,10 @@ for (mc in 1:MC) {
 
     ## TICK 6: incomes, taxes, wealth ####
     wage = rep(0, nHouseholds)
-    prof = rep(0, nHouseholds)
     if (N >= 1) wage[order_j[1:N]] = w                  # Micro: wage of the employed
-    if (N >= 1) prof[order_j[1:N]] = F_f / N            # Micro: profits, shared equally among the employed
+    prof = (F_f + F_b) / nHouseholds                    # Micro: firms' and bank profits, shared equally among all households
     intinc = rb * b + rm * m                            # Micro: interest on last period's bills and deposits
-    income = wage + prof + F_b / nHouseholds + intinc   # Micro: total income
+    income = wage + prof + intinc                       # Micro: total income
     tax    = theta * income                             # Micro: taxes
     yd     = income - tax                               # Micro: disposable income (also used NEXT period)
     v      = v + yd - c                                 # Micro: wealth accumulation
