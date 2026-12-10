@@ -1,8 +1,8 @@
 # Money, Interdependencies and the Ecosystem: Hybrid Stock-Flow Consistent Models in `R`
 
-These lectures are delivered at the [Central University of Finance and Economics](https://www.cufe.edu.cn/) (CUFE), Beijing, in December 2026, as part of the *International Scholar Project*.
+These lectures are delivered at the [Central University of Finance and Economics](https://www.cufe.edu.cn/) (CUFE), Beijing, Shahe Campus, on 10 and 13 December 2026, as part of the *International Scholar Project*.
 
-*Last update: 4 December 2026.*
+*Last update: 10 December 2026.*
 
 <div align="center">
 <figure>
