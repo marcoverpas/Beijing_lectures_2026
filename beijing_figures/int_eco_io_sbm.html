@@ -426,7 +426,7 @@ const SLIDERS = [
   { id: "theta", label: "Tax rate (&theta;)", min: 0.1, max: 0.4, step: 0.01, value: 0.2, dec: 2 },
 ];
 function draw() {
-  const p = readControls(SLIDERS);
+  const p = Object.assign({}, init, readControls(SLIDERS));   // parameters without a slider keep their initial values
   const b = simulate(init), m = simulate(p);
   const idx = seq(2, nPeriods), sel = (o, k) => idx.map(i => o[k][i]);
   const S = (k, col, extra) => Object.assign({ b: sel(b, k), s: sel(m, k), col }, extra || {});
